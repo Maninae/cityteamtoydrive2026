@@ -71,6 +71,7 @@ export function buildSteps(toysDocument, tiles) {
   const [first, second] = categories;
   const older = sumItems(ages, OLDER_AGE_BANDS);
   const teens = ages.find((band) => band.name === "13+");
+  const babies = ages.find((band) => band.name === "0-2");
   const largestAge = ages.filter((band) => band.name !== "All ages").reduce((a, b) => (b.items > a.items ? b : a));
   const productCount = new Set(tiles.map((tile) => tile.toy.id)).size;
   const oneIn = Math.round(total / older);
@@ -80,34 +81,34 @@ export function buildSteps(toysDocument, tiles) {
     {
       id: "mosaic",
       layout: "mosaic",
-      copy: `Each square is one toy you gave, ${total} in all.`,
+      copy: `Each square is a photo of one toy you gave, so there are ${total} squares.`,
     },
     {
       id: "category",
       layout: "grouped",
       groups: groupTiles(tiles, "category", categories, (name) => name),
-      copy: `They span ${categories.length} kinds of toy; the largest groups are ${inSentence(first.name)}, with ${first.items},`
-        + ` and ${inSentence(second.name)}, with ${second.items}.`,
+      copy: `The biggest group is ${inSentence(first.name)}, with ${first.items} toys, followed by ${inSentence(second.name)} with ${second.items}.`
+        + ` There are ${categories.length - 2} more kinds after that.`,
     },
     {
       id: "age",
       layout: "grouped",
       groups: groupTiles(tiles, "ageBand", ages, ageLabel),
-      copy: `The most, ${largestAge.items}, are for ${ageWords(largestAge.name)}`
-        + (teens ? `, and ${teens.items} are for ${ageWords(teens.name)}.` : "."),
+      copy: `The largest age group is ${ageWords(largestAge.name)}, with ${largestAge.items} toys.`
+        + (teens ? ` There are ${teens.items} for teenagers` + (babies ? ` and ${babies.items} for babies and toddlers.` : ".") : ""),
     },
     {
       id: "older",
       layout: "grouped",
       groups: groupTiles(tiles, "ageBand", ages, ageLabel),
       emphasis: new Set(OLDER_AGE_BANDS.map((band) => `ageBand:${band}`)),
-      copy: `${older} of the toys, about ${numberWord(1)} in ${numberWord(oneIn)}, are for children 9 and older.`,
+      copy: `${older} of the toys, about ${numberWord(1)} in ${numberWord(oneIn)}, are for kids 9 and older.`,
     },
     {
       id: "products",
       layout: "grouped",
       groups: groupProducts(tiles, categories),
-      copy: `With copies of the same toy stacked together, there are ${productCount} different toys; tap any one to see it up close.`,
+      copy: `Some toys were given more than once. With the copies stacked there are ${productCount} different toys, and you can tap any of them for a larger photo.`,
     },
   ];
 }
