@@ -1,12 +1,11 @@
 // "Every toy": the build's list (docs/SPEC.md 0.3.2) turned into a browsable thumbnail grid.
-// Enhancement only: each <summary> gets a thumbnail (a copy of the toy's own card image, or a quiet gift
-// mark), each kind's heading gets its count, and a click on a row opens the card instead of expanding.
+// Enhancement only: each <summary> gets a thumbnail (a copy of the toy's own card image, or its name
+// on a plain tile), each kind's heading gets its count, and a click on a row opens the card instead of expanding.
 // - The quantity becomes a small badge on the thumbnail, shown only when more than one was given.
+// - A toy without a photo gets its name set on a plain tile (the same treatment as toy-tile.js), and the
+//   caption under it is hidden so the name is not printed twice.
 import { DOM } from "../contracts.js";
 
-const GIFT_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">'
-  + '<rect x="4" y="10" width="16" height="10" rx="1"/><rect x="3" y="7" width="18" height="3.5" rx="0.8"/>'
-  + '<path d="M12 7v13"/><path d="M12 7c-1.6-3.2-5.6-3.4-5-.9.3 1.2 3 1 5 .9zM12 7c1.6-3.2 5.6-3.4 5-.9-.3 1.2-3 1-5 .9z"/></g></svg>';
 const QUANTITY_PATTERN = /\d+/;
 
 /** "24 toys" under each kind's heading, from the published counts. */
@@ -38,8 +37,11 @@ export function enhanceGallery(toysElement, { itemsByCategory, onSelect }) {
       image.loading = "lazy";
       thumb.append(image);
     } else {
-      thumb.classList.add("toy-thumb--plain");
-      thumb.innerHTML = GIFT_GLYPH;
+      thumb.classList.add("toy-tile--named");
+      const name = document.createElement("span");
+      name.className = "toy-tile-name";
+      name.textContent = summary.querySelector(".toy-name")?.textContent.trim() || "";
+      thumb.append(name);
     }
     const quantityElement = summary.querySelector(".toy-qty");
     const quantity = Number(QUANTITY_PATTERN.exec(quantityElement?.textContent || "")?.[0] || 1);

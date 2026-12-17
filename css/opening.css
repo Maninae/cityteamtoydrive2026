@@ -1,14 +1,6 @@
-/* The opening (kicker, title, the headline number, thanks, hero photo) and the closing. Tokens only.
-   The opening is the story's first step: in scroll mode its photo is drawn on the sticky stage
-   (story.css) and the figure here stays only for screen readers; without JavaScript and under reduced
-   motion it is an ordinary block with the photo beside or below the words.
-   Hierarchy: the headline number is the largest mark, then the title, then the thanks. */
-.kicker {
-  color: var(--ink-soft);
-  font-size: var(--t-sm);
-  letter-spacing: 0.01em;
-}
-
+/* Home (the title, the headline number, thanks, the pile photo, three facts) and the closing. Tokens only.
+   Hierarchy: the headline number is the largest mark, then the title, then the thanks; the photo sits
+   beside the words on wide screens and under them on phones, the facts last. */
 .title {
   margin-top: var(--s2);
   font-family: var(--font-display);
@@ -46,52 +38,73 @@
   text-wrap: pretty;
 }
 
-.hero { margin: 0; }
+.view--home {
+  display: grid;
+  grid-template-areas: "words" "photo" "facts";
+  gap: var(--s7);
+}
+.home-words { grid-area: words; }
+.hero { grid-area: photo; margin: 0; }
 .hero img {
   width: 100%;
+  max-height: 72svh;
+  object-fit: cover;
   border-radius: var(--radius-image);
   background: var(--surface);
 }
-
-/* Without the sticky stage (no JavaScript, reduced motion): words first, then the photo. */
-.story:not([data-mode="scroll"]) .opening {
+.home-facts {
+  grid-area: facts;
   display: grid;
-  gap: var(--s8);
-  padding: calc(env(safe-area-inset-top) + var(--s9)) calc(env(safe-area-inset-right) + var(--s5)) var(--s8) calc(env(safe-area-inset-left) + var(--s5));
+  gap: var(--s5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
+.home-facts li { display: grid; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+.home-facts p { max-width: 34rem; font-size: var(--t-md); line-height: 1.45; text-wrap: pretty; }
+.home-facts a {
+  justify-self: start;
+  color: var(--ink-soft);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
+}
+.home-facts a::after { content: " \2192"; }
+@media (hover: hover) { .home-facts a:hover { color: var(--ink); text-decoration-color: currentColor; } }
 
-/* ---------- Closing ---------- */
+/* ---------- Closing: the last thing on Home ---------- */
 .closing {
   display: grid;
   justify-items: center;
-  align-content: center;
-  min-height: 85svh;
-  padding: var(--s9) calc(env(safe-area-inset-right) + var(--s5)) calc(env(safe-area-inset-bottom) + var(--s9)) calc(env(safe-area-inset-left) + var(--s5));
+  padding: var(--s9) calc(env(safe-area-inset-right) + var(--s5)) var(--s9) calc(env(safe-area-inset-left) + var(--s5));
   text-align: center;
   border-top: 1px solid var(--rule);
 }
 .closing-mark { width: 28px; height: 28px; color: var(--accent); }
 .closing-thanks {
-  margin-top: var(--s6);
+  margin-top: var(--s5);
   max-width: 14ch;
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-size: var(--t-title);
+  font-size: var(--t-xl);
   letter-spacing: var(--display-tracking);
   line-height: 1.05;
   text-wrap: balance;
 }
-.closing-line { margin-top: var(--s7); font-size: var(--t-lg); line-height: 1.4; }
-.closing-method { margin-top: var(--s3); color: var(--ink-soft); font-size: var(--t-md); }
+.closing-line { margin-top: var(--s5); font-size: var(--t-md); line-height: 1.4; }
+.closing-method { margin-top: var(--s2); color: var(--ink-soft); font-size: var(--t-sm); }
 
 @media (min-width: 900px) {
-  .story:not([data-mode="scroll"]) .opening {
-    grid-template-columns: minmax(20rem, 1fr) minmax(0, 1.15fr);
-    align-items: center;
-    min-height: 100vh;
-    padding: var(--s9) var(--s9);
-    gap: var(--s9);
+  .view--home {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    grid-template-areas: "words photo" "facts photo";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--s9);
+    row-gap: var(--s8);
+    align-items: start;
   }
-  .story:not([data-mode="scroll"]) .hero img { max-height: calc(100vh - 2 * var(--s9)); width: auto; margin-inline: auto; }
-  .closing { min-height: 100vh; }
+  .hero { position: sticky; top: var(--s9); }
+  .hero img { max-height: calc(100vh - 2 * var(--s9)); width: auto; margin-left: auto; }
+  .closing { max-width: 76rem; }
 }

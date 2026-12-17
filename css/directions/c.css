@@ -56,6 +56,8 @@
 
   /* Geometry and motion */
   --touch: 44px;
+  --nav-width: 14.5rem;      /* the sidebar on wide screens */
+  --tabbar-height: 56px;     /* the bottom tab bar on phones */
   --card-width-wide: 34rem;
   --bar-label-width: 10.5em;
   --dur-fast: 150ms;

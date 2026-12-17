@@ -1,0 +1,115 @@
+/* Every toy: the controls and the floating cloud (js/page/every-toy.js, js/page/toy-cloud.js).
+   The cloud view is exactly one screen tall: header and controls on top, the cloud fills the rest.
+   Motion is transform-only: .cloud-tile is placed (and re-placed after a filter) with a transition,
+   .cloud-drift wanders on a slow alternating animation, and the world is panned by script. */
+
+.gallery-head { padding-bottom: var(--s5); }
+/* Phones: in cloud mode the heading and controls give the cloud most of the screen. */
+@media (max-width: 899px) {
+  #every-toy[data-mode="cloud"] .view-title { font-size: var(--t-xl); }
+  #every-toy[data-mode="cloud"] .view-lede { margin-top: var(--s2); font-size: var(--t-sm); }
+  #every-toy[data-mode="cloud"] .gallery-head { padding-bottom: var(--s2); }
+}
+.toy-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  margin-top: var(--s4);
+}
+.control { display: block; }
+.control--search { flex: 1 1 11rem; }
+.control input,
+.control select {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-sm);   /* 16px: iOS does not zoom into the field */
+}
+.control select { padding-right: var(--s7); appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+.control--kind { flex: 1 1 9rem; }
+.control input::placeholder { color: var(--ink-soft); }
+.filter-age {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  height: 40px;
+  padding: 0 var(--s1) 0 var(--s4);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: var(--t-sm);
+}
+.filter-age-clear { width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--ink-soft); font-size: var(--t-md); cursor: pointer; }
+.mode-switch { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--radius-control); overflow: hidden; }
+.mode-switch a {
+  padding: 0 var(--s4);
+  color: var(--ink-soft);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  line-height: 38px;
+  text-decoration: none;
+}
+.mode-switch a[aria-current] { background: var(--surface); color: var(--ink); }
+.filter-count { margin-left: auto; color: var(--ink-soft); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+
+/* ---------- One screen tall in cloud mode ---------- */
+html.js #every-toy[data-mode="cloud"].is-current {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - var(--tabbar-height) - env(safe-area-inset-bottom));
+  padding-bottom: 0;
+}
+.cloud {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 280px;
+  margin-inline: calc(-1 * (env(safe-area-inset-left) + var(--s5))) calc(-1 * (env(safe-area-inset-right) + var(--s5)));
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cloud[data-dragging] { cursor: grabbing; }
+/* Soft top and bottom edges, so tiles fade out instead of being cut. Overlays, not a mask: cheap to composite. */
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  height: var(--s7);
+  pointer-events: none;
+}
+/* Fade to a transparent copy of --bg, not to "transparent" (black at zero alpha), which greys the middle. */
+.cloud::before { top: 0; background: linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 0%, transparent)); }
+.cloud::after { bottom: 0; background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), var(--bg)); }
+.cloud-world { position: absolute; top: 0; left: 0; will-change: transform; }
+.cloud-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform 700ms var(--ease-move), opacity var(--dur-fast);
+}
+.cloud-drift {
+  width: 100%;
+  height: 100%;
+  animation: cloud-drift var(--drift-s, 12s) ease-in-out var(--drift-delay, 0s) infinite alternate;
+}
+@keyframes cloud-drift {
+  from { transform: translate(calc(-1 * var(--dx, 0px)), calc(-1 * var(--dy, 0px))); }
+  to { transform: translate(var(--dx, 0px), var(--dy, 0px)); }
+}
+.cloud .toy-tile { border-radius: var(--radius-image); }
+
+@media (min-width: 900px) {
+  html.js #every-toy[data-mode="cloud"].is-current { height: 100vh; height: 100svh; }
+  .cloud { margin-inline: calc(-1 * var(--s9)); }
+  .cloud::before, .cloud::after { height: var(--s9); }
+}

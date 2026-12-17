@@ -30,10 +30,11 @@
   <!-- The active look. Alternatives live in css/directions/; switching is a file copy (see css/CLAUDE.md). -->
   <link rel="stylesheet" href="css/tokens.css" id="tokens">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/opening.css">
-  <link rel="stylesheet" href="css/story.css">
-  <link rel="stylesheet" href="css/tiles.css">
+  <link rel="stylesheet" href="css/breakdown.css">
   <link rel="stylesheet" href="css/gallery.css">
+  <link rel="stylesheet" href="css/cloud.css">
   <link rel="stylesheet" href="css/stage.css">
   <link rel="stylesheet" href="css/card.css">
   <!-- "toy-viewer" is the seam the page tests replace with tests/fake-viewer.js. The other entries are
@@ -49,46 +50,60 @@
     }
   }
   </script>
+  <!-- Marks JavaScript mode before the first paint, so the stacked no-JavaScript page never flashes. -->
+  <script>document.documentElement.classList.add("js");</script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <main>
-    <section class="story" id="story" aria-labelledby="title">
-      <div class="story-graphic" aria-hidden="true">
-        <img class="field-photo" id="field-photo" src="assets/poster.jpg" alt="" width="1266" height="1800" decoding="async">
-        <div class="tile-field" id="tile-field"></div>
-        <div class="story-caption" id="story-caption"></div>
+  <nav class="site-nav" aria-label="Pages">
+    <p class="site-nav-name">True North toy drive, 2026</p>
+    <ul class="site-nav-list">
+      <li><a href="#home" data-route="home">Home</a></li>
+      <li><a href="#kinds" data-route="kinds">By kind</a></li>
+      <li><a href="#bars-age" data-route="ages">By age</a></li>
+      <li><a href="#every-toy" data-route="every-toy">Every toy</a></li>
+      <li id="nav-pile" hidden><a href="#pile" data-route="pile">In 3D</a></li>
+    </ul>
+  </nav>
+
+  <main class="views" id="main">
+    <section class="view view--home" id="home" aria-labelledby="title">
+      <div class="home-words">
+        <h1 class="title" id="title">Thank you, True North</h1>
+        <p class="headline" id="headline" hidden><span class="headline-about">about</span> <span class="headline-number" id="headline-number"></span> <span class="headline-unit">toys</span></p>
+        <p class="thanks">This is what you gave to CityTeam's Christmas toy drive in 2026.</p>
       </div>
-      <div class="story-steps">
-        <header class="step step--intro opening" data-step="intro">
-          <div class="step-box opening-text">
-            <h1 class="title" id="title">Thank you, True North</h1>
-            <p class="headline" id="headline" hidden><span class="headline-about">about</span> <span class="headline-number" id="headline-number"></span> <span class="headline-unit">toys</span></p>
-            <p class="thanks">This is what you gave to CityTeam's Christmas toy drive in 2026.</p>
-          </div>
-          <figure class="hero">
-            <img src="assets/poster.jpg" alt="The donated toys in one pile, with board games, building sets, plush toys and craft kits." width="1266" height="1800" decoding="async" fetchpriority="high">
-          </figure>
-        </header>
-        <section class="step" data-step="mosaic"><div class="step-box"><h2 class="step-title">One square per toy</h2><p class="step-copy"></p></div></section>
-        <section class="step" data-step="category"><div class="step-box"><h2 class="step-title">What kind of toys</h2><p class="step-copy"></p></div></section>
-        <section class="step" data-step="age"><div class="step-box"><h2 class="step-title">Who they are for</h2><p class="step-copy"></p></div></section>
-        <section class="step" data-step="older"><div class="step-box"><h2 class="step-title">Nine and up</h2><p class="step-copy"></p></div></section>
-        <section class="step" data-step="products"><div class="step-box"><h2 class="step-title">Without the repeats</h2><p class="step-copy"></p></div></section>
-      </div>
+      <figure class="hero">
+        <img src="assets/poster.jpg" alt="The donated toys in one pile, with board games, building sets, plush toys and craft kits." width="1266" height="1800" decoding="async" fetchpriority="high">
+      </figure>
+      <ul class="home-facts" id="home-facts" hidden></ul>
     </section>
 
-    <section class="numbers" aria-labelledby="numbers-title">
-      <h2 class="section-title" id="numbers-title">The numbers</h2>
+    <section class="view" id="kinds" aria-labelledby="kinds-title">
+      <h2 class="view-title" id="kinds-title">What kind of toys</h2>
+      <p class="view-lede" id="kinds-lede"></p>
+      <div class="breakdown" id="breakdown-kinds"></div>
+      <div class="numbers">
       <section id="stats" data-headline-items="138" data-headline-label="about 140">
-  <ul class="bars" data-kind="category"><li data-name="Arts and crafts" data-items="24" style="--share:1"><span class="bar-label">Arts and crafts</span><span class="bar-count">24</span></li><li data-name="Building sets" data-items="21" style="--share:0.875"><span class="bar-label">Building sets</span><span class="bar-count">21</span></li><li data-name="Plush" data-items="14" style="--share:0.583"><span class="bar-label">Plush</span><span class="bar-count">14</span></li><li data-name="Board and card games" data-items="13" style="--share:0.542"><span class="bar-label">Board and card games</span><span class="bar-count">13</span></li><li data-name="Play-Doh and sensory" data-items="12" style="--share:0.5"><span class="bar-label">Play-Doh and sensory</span><span class="bar-count">12</span></li><li data-name="Puzzles" data-items="12" style="--share:0.5"><span class="bar-label">Puzzles</span><span class="bar-count">12</span></li><li data-name="Vehicles and RC" data-items="12" style="--share:0.5"><span class="bar-label">Vehicles and RC</span><span class="bar-count">12</span></li><li data-name="Electronics" data-items="10" style="--share:0.417"><span class="bar-label">Electronics</span><span class="bar-count">10</span></li><li data-name="STEM and logic" data-items="5" style="--share:0.208"><span class="bar-label">STEM and logic</span><span class="bar-count">5</span></li><li data-name="Sports and outdoor" data-items="5" style="--share:0.208"><span class="bar-label">Sports and outdoor</span><span class="bar-count">5</span></li><li data-name="Blasters" data-items="3" style="--share:0.125"><span class="bar-label">Blasters</span><span class="bar-count">3</span></li><li data-name="Pretend play" data-items="3" style="--share:0.125"><span class="bar-label">Pretend play</span><span class="bar-count">3</span></li><li data-name="Baby and toddler" data-items="2" style="--share:0.083"><span class="bar-label">Baby and toddler</span><span class="bar-count">2</span></li><li data-name="Books" data-items="1" style="--share:0.042"><span class="bar-label">Books</span><span class="bar-count">1</span></li><li data-name="Other" data-items="1" style="--share:0.042"><span class="bar-label">Other</span><span class="bar-count">1</span></li></ul>
-  <ul class="bars" data-kind="age"><li data-name="0-2" data-items="3" style="--share:0.062"><span class="bar-label">Ages 0-2</span><span class="bar-count">3</span></li><li data-name="3-5" data-items="48" style="--share:1"><span class="bar-label">Ages 3-5</span><span class="bar-count">48</span></li><li data-name="6-8" data-items="36" style="--share:0.75"><span class="bar-label">Ages 6-8</span><span class="bar-count">36</span></li><li data-name="9-12" data-items="23" style="--share:0.479"><span class="bar-label">Ages 9-12</span><span class="bar-count">23</span></li><li data-name="13+" data-items="11" style="--share:0.229"><span class="bar-label">Ages 13+</span><span class="bar-count">11</span></li><li data-name="All ages" data-items="17" style="--share:0.354"><span class="bar-label">All ages</span><span class="bar-count">17</span></li></ul>
+  <ul class="bars" id="bars-category" data-kind="category"><li data-name="Arts and crafts" data-items="24" style="--share:1"><span class="bar-label">Arts and crafts</span><span class="bar-count">24</span></li><li data-name="Building sets" data-items="21" style="--share:0.875"><span class="bar-label">Building sets</span><span class="bar-count">21</span></li><li data-name="Plush" data-items="14" style="--share:0.583"><span class="bar-label">Plush</span><span class="bar-count">14</span></li><li data-name="Board and card games" data-items="13" style="--share:0.542"><span class="bar-label">Board and card games</span><span class="bar-count">13</span></li><li data-name="Play-Doh and sensory" data-items="12" style="--share:0.5"><span class="bar-label">Play-Doh and sensory</span><span class="bar-count">12</span></li><li data-name="Puzzles" data-items="12" style="--share:0.5"><span class="bar-label">Puzzles</span><span class="bar-count">12</span></li><li data-name="Vehicles and RC" data-items="12" style="--share:0.5"><span class="bar-label">Vehicles and RC</span><span class="bar-count">12</span></li><li data-name="Electronics" data-items="10" style="--share:0.417"><span class="bar-label">Electronics</span><span class="bar-count">10</span></li><li data-name="STEM and logic" data-items="5" style="--share:0.208"><span class="bar-label">STEM and logic</span><span class="bar-count">5</span></li><li data-name="Sports and outdoor" data-items="5" style="--share:0.208"><span class="bar-label">Sports and outdoor</span><span class="bar-count">5</span></li><li data-name="Blasters" data-items="3" style="--share:0.125"><span class="bar-label">Blasters</span><span class="bar-count">3</span></li><li data-name="Pretend play" data-items="3" style="--share:0.125"><span class="bar-label">Pretend play</span><span class="bar-count">3</span></li><li data-name="Baby and toddler" data-items="2" style="--share:0.083"><span class="bar-label">Baby and toddler</span><span class="bar-count">2</span></li><li data-name="Books" data-items="1" style="--share:0.042"><span class="bar-label">Books</span><span class="bar-count">1</span></li><li data-name="Other" data-items="1" style="--share:0.042"><span class="bar-label">Other</span><span class="bar-count">1</span></li></ul>
+  <ul class="bars" id="bars-age" data-kind="age"><li data-name="0-2" data-items="3" style="--share:0.062"><span class="bar-label">Ages 0-2</span><span class="bar-count">3</span></li><li data-name="3-5" data-items="48" style="--share:1"><span class="bar-label">Ages 3-5</span><span class="bar-count">48</span></li><li data-name="6-8" data-items="36" style="--share:0.75"><span class="bar-label">Ages 6-8</span><span class="bar-count">36</span></li><li data-name="9-12" data-items="23" style="--share:0.479"><span class="bar-label">Ages 9-12</span><span class="bar-count">23</span></li><li data-name="13+" data-items="11" style="--share:0.229"><span class="bar-label">Ages 13+</span><span class="bar-count">11</span></li><li data-name="All ages" data-items="17" style="--share:0.354"><span class="bar-label">All ages</span><span class="bar-count">17</span></li></ul>
 </section>
+      </div>
     </section>
 
-    <section class="gallery" id="look-closer" aria-labelledby="gallery-title">
-      <h2 class="section-title" id="gallery-title">Every toy</h2>
-      <p class="section-lede">Sorted by kind, biggest group first.<span class="js-only"> Tap a toy for a larger photo.</span></p>
+    <section class="view" id="ages" aria-labelledby="ages-title">
+      <h2 class="view-title" id="ages-title">Who they are for</h2>
+      <p class="view-lede" id="ages-lede"></p>
+      <div class="breakdown" id="breakdown-ages"></div>
+    </section>
+
+    <section class="view gallery" id="every-toy" aria-labelledby="gallery-title">
+      <div class="gallery-head">
+        <h2 class="view-title" id="gallery-title">Every toy</h2>
+        <p class="view-lede" id="gallery-lede">Sorted by kind, biggest group first.<span class="js-only"> Tap a toy for a larger photo.</span></p>
+        <div class="toy-controls" id="toy-controls" hidden></div>
+      </div>
+      <div class="cloud" id="toy-cloud" hidden></div>
       <section id="toys">
   <h2 id="cat-arts-and-crafts">Arts and crafts</h2>
   <ul class="toy-list">
@@ -614,28 +629,30 @@
 </section>
     </section>
 
-    <section class="stage" id="stage" aria-label="The pile of toys in 3D" hidden>
-      <img class="stage-poster" src="assets/poster.jpg" alt="" decoding="async" loading="lazy">
-      <canvas class="stage-canvas" id="scene" tabindex="0" role="img"
-        aria-label="3D view of the pile of donated toys. Drag or use the arrow keys to turn it, plus and minus to zoom. Every toy is also in the list above."></canvas>
-      <div class="loadbar" id="loadbar" hidden><span class="loadbar-fill"></span></div>
-      <div class="stage-actions">
-        <button type="button" class="stage-button stage-button--primary" id="reload-3d" hidden>Reload 3D view</button>
-        <button type="button" class="stage-button stage-button--primary" id="load-3d" hidden>Load 3D view</button>
-      </div>
-      <div class="stage-dock">
-        <p class="stage-note" id="stage-note" role="status" aria-live="polite"></p>
-        <button type="button" class="stage-button" id="back-to-3d" hidden>Back to 3D</button>
-      </div>
+    <section class="view view--pile" id="pile" aria-label="The pile of toys in 3D" hidden>
+      <section class="stage" id="stage" aria-label="The pile of toys in 3D" hidden>
+        <img class="stage-poster" src="assets/poster.jpg" alt="" decoding="async" loading="lazy">
+        <canvas class="stage-canvas" id="scene" tabindex="0" role="img"
+          aria-label="3D view of the pile of donated toys. Drag or use the arrow keys to turn it, plus and minus to zoom. Every toy is also on the Every toy page."></canvas>
+        <div class="loadbar" id="loadbar" hidden><span class="loadbar-fill"></span></div>
+        <div class="stage-actions">
+          <button type="button" class="stage-button stage-button--primary" id="reload-3d" hidden>Reload 3D view</button>
+          <button type="button" class="stage-button stage-button--primary" id="load-3d" hidden>Load 3D view</button>
+        </div>
+        <div class="stage-dock">
+          <p class="stage-note" id="stage-note" role="status" aria-live="polite"></p>
+          <button type="button" class="stage-button" id="back-to-3d" hidden>Back to 3D</button>
+        </div>
+      </section>
     </section>
-  </main>
 
-  <footer class="closing">
-    <svg class="closing-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L18.6 13.4 L30 16 L18.6 18.6 L16 30 L13.4 18.6 L2 16 L13.4 13.4 Z" fill="currentColor"/></svg>
-    <p class="closing-thanks">Thank you, everyone.</p>
-    <p class="closing-line">CityTeam picked up all of these toys on December 14.</p>
-    <p class="closing-method">We counted them from photos taken the night we sorted them.</p>
-  </footer>
+    <footer class="closing">
+      <svg class="closing-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L18.6 13.4 L30 16 L18.6 18.6 L16 30 L13.4 18.6 L2 16 L13.4 13.4 Z" fill="currentColor"/></svg>
+      <p class="closing-thanks">Thank you, everyone.</p>
+      <p class="closing-line">CityTeam picked up all of these toys on December 14.</p>
+      <p class="closing-method">We counted them from photos taken the night we sorted them.</p>
+    </footer>
+  </main>
 
   <dialog class="card" id="card" aria-labelledby="card-title">
     <div class="card-handle" aria-hidden="true"></div>

@@ -1,5 +1,5 @@
 /* Reset, type defaults, focus, shared helpers and reduced motion. Reads only tokens.
-   Once the tile story is built (html.story-ready) the generated bars become screen-reader-only. */
+*/
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -9,6 +9,8 @@ html {
 }
 
 body {
+  min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
   font-family: var(--font-body);
   font-size: var(--t-md);
@@ -28,8 +30,7 @@ h1, h2, h3, p { margin: 0; }
   outline-offset: 2px;
 }
 
-.visually-hidden,
-html.story-ready .numbers {
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;

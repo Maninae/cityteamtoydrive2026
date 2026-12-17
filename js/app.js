@@ -1,14 +1,16 @@
-// Page entry. Turns the static page (opening, numbers, list, closing: complete without JavaScript)
-// into the story: a count-up headline, the scrollytelling stage (the pile photo dissolving into one
-// tile per toy), a thumbnail gallery with a card per toy, and the 3D section when a scene exists.
-// - The data comes from data/toys.json at runtime; all numbers the story says are computed from it.
-// - The headline figure is the build's own label (#stats data-headline-label, "about 140").
-// - If toys.json cannot be read, the page simply stays the no-JavaScript page.
+// Page entry. Turns the static page (every view stacked, complete without JavaScript) into separate
+// views behind a sidebar (a tab bar on phones): Home with the count-up headline and three facts, By kind
+// and By age tables, Every toy as a floating cloud or a grid, and the 3D view when a scene exists.
+// - Routing starts first, so navigation works even if data/toys.json cannot be read.
+// - All numbers come from data/toys.json at runtime; the headline figure is the build's own label.
 import { DOM, TOYS_URL } from "./contracts.js";
+import { setUpBreakdowns } from "./page/breakdowns.js";
 import { createCard } from "./page/card.js";
+import { setUpEveryToy } from "./page/every-toy.js";
 import { enhanceGallery } from "./page/gallery.js";
-import { createStory } from "./page/story.js";
-import { buildTiles, buildSteps, headlineFigure } from "./page/toy-tiles.js";
+import { renderHomeFacts } from "./page/home.js";
+import { createRouter, VIEW } from "./page/router.js";
+import { headlineFigure } from "./page/toy-facts.js";
 import { setUpViewerSection } from "./page/viewer-section.js";
 
 const COUNT_UP_MS = 1600;
@@ -21,31 +23,46 @@ document.documentElement.classList.add("js");
 /** Count the headline up from zero, easing out; a still number under reduced motion. */
 function showHeadline(figure) {
   const headline = byId("headline");
+  const number = byId("headline-number");
   headline.setAttribute("aria-label", `about ${figure} toys`);
   headline.hidden = false;
-  // Every copy of the number (the phone caption clones the opening) shows the same value.
-  const paint = (value) => { for (const number of document.querySelectorAll(".headline-number")) number.textContent = String(value); };
-  if (reducedMotionQuery.matches) { paint(figure); return; }
+  if (reducedMotionQuery.matches) { number.textContent = String(figure); return; }
   const start = performance.now();
   const tick = (now) => {
     const progress = Math.min(1, (now - start) / COUNT_UP_MS);
-    paint(Math.round(figure * (1 - (1 - progress) ** 3)));
+    number.textContent = String(Math.round(figure * (1 - (1 - progress) ** 3)));
     if (progress < 1) requestAnimationFrame(tick);
   };
-  paint(0);
+  number.textContent = "0";
   requestAnimationFrame(tick);
 }
 
 async function main() {
+  // Views register here once they exist; the router calls them on every visit.
+  const handlers = {};
+  let pendingToyId = null;
+  let ready = false;
+  const router = createRouter({
+    navElement: document.querySelector(".site-nav"),
+    baseTitle: document.title,
+    isAvailable: (view) => view !== VIEW.PILE || !byId("pile").hidden,
+    onEnter: (route) => {
+      for (const [view, handler] of Object.entries(handlers)) if (view !== route.view) handler.leave?.();
+      handlers[route.view]?.enter?.(route);
+      if (route.toyId) pendingToyId = route.toyId;
+      openPendingToy();
+    },
+  });
+
   let toysDocument;
   try {
     toysDocument = await (await fetch(TOYS_URL)).json();
   } catch (error) {
-    console.warn("toys.json unreadable; keeping the static page:", error);
+    console.warn("toys.json unreadable; the views stay the static page:", error);
     return;
   }
 
-  let viewerSection = { focusToy() {}, clearFocus() {} };
+  let viewerSection = { focusToy() {}, clearFocus() {}, activate() {} };
   const card = createCard({ dialogElement: byId("card"), onClose: () => viewerSection.clearFocus() });
 
   function openToyById(toyId, opener) {
@@ -54,31 +71,37 @@ async function main() {
     card.open(details, opener);
     return true;
   }
+  function openPendingToy() {
+    if (!pendingToyId || !ready) return;
+    openToyById(pendingToyId, byId(DOM.TOY_ELEMENT_ID_PREFIX + pendingToyId)?.querySelector("summary"));
+    pendingToyId = null;
+  }
 
-  const tiles = buildTiles(toysDocument);
-  const storyElement = byId("story");
-  createStory({
-    storyElement,
-    fieldElement: byId("tile-field"),
-    photoElement: byId("field-photo"),
-    steps: buildSteps(toysDocument, tiles),
-    tiles,
-    onTileActivate: (toyId) => openToyById(toyId, document.activeElement),
-    reducedMotion: reducedMotionQuery.matches,
-  });
-  document.documentElement.classList.add("story-ready");
   showHeadline(headlineFigure(toysDocument.headline, byId(DOM.STATS_SECTION_ID)?.dataset.headlineLabel));
-
-  const itemsByCategory = new Map(toysDocument.categories.map((group) => [group.name, group.items]));
+  renderHomeFacts(byId("home-facts"), toysDocument);
+  setUpBreakdowns({ toysDocument, onToySelect: openToyById });
   enhanceGallery(byId(DOM.TOYS_SECTION_ID), {
-    itemsByCategory,
+    itemsByCategory: new Map(toysDocument.categories.map((group) => [group.name, group.items])),
     onSelect: (details, summary) => {
       viewerSection.focusToy(details.dataset.toyId);
       card.open(details, summary);
     },
   });
+  handlers[VIEW.EVERY_TOY] = setUpEveryToy({
+    toysDocument,
+    reducedMotion: reducedMotionQuery.matches,
+    onToySelect: openToyById,
+    replaceRoute: (route) => router.replace(route),
+  });
+  ready = true;
+  document.documentElement.classList.add("page-ready");
+  router.refresh();
 
   viewerSection = await setUpViewerSection({ openToyById });
+  if (viewerSection.available) {
+    handlers[VIEW.PILE] = { enter: () => viewerSection.activate() };
+    router.refresh();
+  }
 }
 
 main();

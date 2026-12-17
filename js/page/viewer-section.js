@@ -1,6 +1,7 @@
-// The reserved 3D section (#stage). It stays hidden unless assets/scene.json exists and parses; then
-// it is shown and wired to createViewer exactly per docs/SPEC.md 0.3.4. Nothing else on the page
-// mentions it, so a site without a scene shows no trace of it.
+// The 3D view (#pile, holding #stage). It stays hidden, with its nav item, unless assets/scene.json
+// exists and parses; then both are shown, and the viewer is created (per docs/SPEC.md 0.3.4) only the
+// first time the view is opened, so visitors who never open it never download the splat. Nothing else
+// on the page mentions it, so a site without a scene shows no trace of it.
 // - The viewer module loads through the import map's "toy-viewer" entry; any failure ends in the
 //   poster with a short note, never an exception.
 import { VIEWER_EVENT, VIEWER_MODE, FAIL_REASON, SCENE_URL, ANCHORS_URL } from "../contracts.js";
@@ -14,10 +15,10 @@ const KEY_ZOOM_STEP = 1;           // orbitBy zoom: +1 one step closer, -1 one s
 const BYTES_PER_MB = 1_000_000;
 
 const TEXT = Object.freeze({
-  unavailable: "The 3D view isn't available on this device. Every toy is in the list above.",
-  noAnchors: "Tapping a toy in 3D isn't working right now. Every toy is in the list above.",
-  unknownTap: "Not sure which toy that is; the full list is above.",
-  contextLost: "The 3D view stopped. Reload it, or use the list above.",
+  unavailable: "The 3D view isn't available on this device. Every toy is on the Every toy page.",
+  noAnchors: "Tapping a toy in 3D isn't working right now. Every toy is on the Every toy page.",
+  unknownTap: "Not sure which toy that is. Every toy is on the Every toy page.",
+  contextLost: "The 3D view stopped. Reload it, or use the Every toy page.",
 });
 
 const byId = (id) => document.getElementById(id);
@@ -34,21 +35,27 @@ async function readScene() {
 }
 
 /**
- * Show and wire the 3D section if a scene exists. openToyById(toyId, opener) opens a card; it returns
+ * Reveal the 3D view and its nav item if a scene exists; the viewer starts on controller.activate(). openToyById(toyId, opener) opens a card; it returns
  * false when the id is unknown. Returns the controller, whose focusToy/clearFocus are safe no-ops
  * without a viewer.
  */
 export async function setUpViewerSection({ openToyById }) {
   let viewer = null;
+  let started = false;
   const controller = {
+    available: false,
     focusToy: (toyId) => viewer?.focusToy(toyId),
     clearFocus: () => viewer?.clearFocus(),
+    activate() {},
   };
   const scene = await readScene();
   if (!scene) return controller;
 
   const sectionElement = byId("stage");
   sectionElement.hidden = false;
+  byId("pile").hidden = false;
+  byId("nav-pile").hidden = false;
+  controller.available = true;
   let canvasElement = byId("scene");
   let failed = false;
   // The current viewer's canvas is dead: no progress bar, and nothing turns the stage live until a restore.
@@ -160,12 +167,16 @@ export async function setUpViewerSection({ openToyById }) {
   byId("load-3d").addEventListener("click", startViewer);
   byId("back-to-3d").addEventListener("click", () => viewer?.exitPhotoView());
 
-  if (navigator.connection?.saveData) {
-    const megabytes = Math.max(1, Math.round((scene.tiers?.[0]?.bytes || 0) / BYTES_PER_MB));
-    stageUi.setView(STAGE_VIEW.POSTER);
-    stageUi.showLoad(`Load 3D view (about ${megabytes} MB)`);
-  } else {
-    await startViewer();
-  }
+  controller.activate = () => {
+    if (started) return;
+    started = true;
+    if (navigator.connection?.saveData) {
+      const megabytes = Math.max(1, Math.round((scene.tiers?.[0]?.bytes || 0) / BYTES_PER_MB));
+      stageUi.setView(STAGE_VIEW.POSTER);
+      stageUi.showLoad(`Load 3D view (about ${megabytes} MB)`);
+    } else {
+      startViewer();
+    }
+  };
   return controller;
 }
