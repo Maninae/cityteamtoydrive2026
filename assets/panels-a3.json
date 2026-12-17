@@ -1,0 +1,151 @@
+{
+ "frameVersion": "f1",
+ "assetVersion": "a3",
+ "panels": [
+  {
+   "id": "goodnight-moon-lid",
+   "toyId": null,
+   "corners": [
+    [
+     0.84962,
+     0.63907,
+     -0.56977
+    ],
+    [
+     0.94564,
+     0.64067,
+     -0.24352
+    ],
+    [
+     0.71159,
+     0.64057,
+     -0.17464
+    ],
+    [
+     0.61557,
+     0.63897,
+     -0.50089
+    ]
+   ],
+   "image": "panel-goodnight-moon-lid-a3.jpg",
+   "color": "#87924d",
+   "doubleSided": false
+  },
+  {
+   "id": "goodnight-moon-end",
+   "toyId": null,
+   "corners": [
+    [
+     0.71159,
+     0.64057,
+     -0.17464
+    ],
+    [
+     0.94564,
+     0.64067,
+     -0.24352
+    ],
+    [
+     0.94496,
+     0.58873,
+     -0.24589
+    ],
+    [
+     0.71091,
+     0.58863,
+     -0.17701
+    ]
+   ],
+   "image": "panel-goodnight-moon-end-a3.jpg",
+   "color": "#e18b44",
+   "doubleSided": false
+  },
+  {
+   "id": "carton-upper-right",
+   "toyId": null,
+   "corners": [
+    [
+     0.80302,
+     0.58194,
+     -0.212
+    ],
+    [
+     0.92647,
+     0.58274,
+     -0.36945
+    ],
+    [
+     0.91737,
+     0.27513,
+     -0.37816
+    ],
+    [
+     0.79392,
+     0.27433,
+     -0.22072
+    ]
+   ],
+   "image": "panel-carton-upper-right-a3.jpg",
+   "color": "#63492c",
+   "doubleSided": false
+  },
+  {
+   "id": "carton-upper-front",
+   "toyId": null,
+   "corners": [
+    [
+     0.60525,
+     0.59265,
+     -0.38352
+    ],
+    [
+     0.80302,
+     0.58194,
+     -0.212
+    ],
+    [
+     0.79392,
+     0.27433,
+     -0.22072
+    ],
+    [
+     0.59615,
+     0.28504,
+     -0.39223
+    ]
+   ],
+   "image": "panel-carton-upper-front-a3.jpg",
+   "color": "#584124",
+   "doubleSided": false
+  },
+  {
+   "id": "carton-lower-front",
+   "toyId": null,
+   "corners": [
+    [
+     0.84637,
+     0.29202,
+     -0.24318
+    ],
+    [
+     0.95257,
+     0.29669,
+     -0.37733
+    ],
+    [
+     0.96579,
+     0.0158,
+     -0.37664
+    ],
+    [
+     0.85959,
+     0.01113,
+     -0.24248
+    ]
+   ],
+   "image": "panel-carton-lower-front-a3.jpg",
+   "color": "#635031",
+   "doubleSided": false
+  }
+ ]
+}

@@ -13,7 +13,7 @@ const plainHit = (hit) => (hit ? { point: hit.point.toArray(), distance: hit.dis
 /**
  * Add the public methods (and, with `debug`, the dev-only `debug` object) to `handle`.
  *
- * `context` carries: camera, controls, renderer, scene, canvas, state, actions, overlays, splats, photo,
+ * `context` carries: camera, controls, renderer, scene, canvas, state, actions, overlays, splats, panels, photo,
  * onTap, isAuthor, limits, getAnchors, replaceAnchors, updateProjection, requestRender,
  * applyStartFraming, markTouched, debug, tierDebugInfo (the tier upgrade's probe and check results).
  */
@@ -139,6 +139,7 @@ export function attachPublicMethods(handle, context) {
         return context.tierDebugInfo.tierCheck;
       },
       isTierFading: () => splats.isFading(),
+      panels: () => context.panels.debugState(),
       tierCheckRunning: () => state.tierCheckOwnsLoop,
     };
   }

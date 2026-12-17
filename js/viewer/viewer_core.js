@@ -1,13 +1,15 @@
 // Viewer coordinator: owns all state (renderer, camera, controls, splat, overlays, photo view) and the
 // on-demand render loop; helpers in sibling modules are stateless or own one concern each.
 // Load order: scene.json -> anchors.json -> first tier bytes -> decode -> first frame -> resolve;
-// then, on a capable device, the tier upgrade and its check (tier_upgrade.js). Context loss: context_loss.js.
+// then the optional panels (panel_layer.js, not awaited) and, on a capable device, the tier upgrade and its check
+// (tier_upgrade.js). Context loss: context_loss.js.
 import * as THREE from "three";
 import { VIEWER_EVENT, FAIL_REASON, VIEWER_MODE } from "../contracts.js";
 import { RENDER, CAMERA } from "./constants.js";
 import { loadSceneDescription, loadAnchors, fetchSplatBytes, checkAnchorsFile } from "./scene_loading.js";
 import { createOrbitControls, orbitPosition, readOrbitState, applyLensShift, createIdleSway, slidTarget } from "./camera_rig.js";
 import { createSplatLayer } from "./splat_layer.js";
+import { createPanelLayer } from "./panel_layer.js";
 import { createOverlays } from "./overlays.js";
 import { createPhotoView } from "./photo_view.js";
 import { attachGestures } from "./input_gestures.js";
@@ -103,6 +105,8 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
 
   const splats = createSplatLayer({ scene, renderer, onDirty: requestRender });
   disposers.push(() => splats.dispose());
+  const panels = createPanelLayer({ scene, renderer, requestRender });
+  disposers.push(() => panels.dispose());
   const overlays = createOverlays(scene, requestRender);
   overlays.setAnchors(anchors);
   overlays.setVolumesVisible(isAuthor);
@@ -153,7 +157,7 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
     return { ok: true, problem: null };
   }
 
-  const onTap = createTapHandler({ canvas, camera, splats, overlays, actions, hub, isAuthor, getAnchors: () => anchors, canvasCssSize, controls });
+  const onTap = createTapHandler({ canvas, camera, splats, panels, overlays, actions, hub, isAuthor, getAnchors: () => anchors, canvasCssSize, controls });
 
   // 2. The render loop: draw only when something changed or is animating.
   function updateProjection() {
@@ -247,9 +251,11 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
   }));
   // On a lost context that frame drew nothing: the announcer holds `tier` until the restore has rebuilt it.
   tierAnnouncer.announce(tiers[0].name);
+  // Panels are an enhancement: loaded only now, so they never delay the first frame; load() never throws.
+  panels.load(sceneDescription, sceneUrl);
 
   attachPublicMethods(handle, {
-    camera, controls, renderer, scene, canvas, state, actions, overlays, splats, photo, onTap, isAuthor, limits,
+    camera, controls, renderer, scene, canvas, state, actions, overlays, splats, panels, photo, onTap, isAuthor, limits,
     getAnchors: () => anchors, replaceAnchors, updateProjection, requestRender, applyStartFraming, markTouched, debug, tierDebugInfo,
   });
   tierUpgrade.run();

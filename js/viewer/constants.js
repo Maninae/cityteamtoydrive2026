@@ -120,5 +120,17 @@ export const FRAMING = Object.freeze({
   MAX_FOV_DEG: 115,
 });
 
+/** Panels: photo-textured box faces drawn with the splats (panel_layer.js). */
+export const PANEL = Object.freeze({
+  // Each quad is a grid of this many cells per side, placed bilinearly, so a quad that is not a parallelogram
+  // has no crease along one diagonal (two plain triangles would shear the photo differently in each half).
+  GRID_SEGMENTS: 8,
+  // Every panel sits this far out along its front normal, so leftover splats whose centres lie within it of the
+  // removed face are hidden instead of speckling over the photo (a splat is depth-tested at its centre only).
+  SURFACE_LIFT_M: 0.003,
+  // Anisotropic filtering cap (the device's own maximum is lower on some GPUs); keeps print legible when grazing.
+  MAX_ANISOTROPY: 16,
+});
+
 /** flyTo (author mode). */
 export const FLY = Object.freeze({ DURATION_MS: 380 });

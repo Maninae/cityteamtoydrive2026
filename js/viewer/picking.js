@@ -7,6 +7,9 @@
 //    PICK.FALLBACK_DEPTH_M of the splat hit (no splat hit means no fallback);
 // 4. else toyId null.
 // The branch that decided is reported as `reason`: "volume", "fallback" or "none".
+// Panels (panel_layer.js) are opaque surfaces: pickAtTap lets a panel naming a toy decide the tap ("panel") unless a
+// splat lies more than PICK.OCCLUDER_MARGIN_M in front of it, and otherwise treats the nearer of the panel and splat
+// hits as the surface for the rule above. With no panel hit it is exactly pickAnchor.
 import * as THREE from "three";
 import { PICK } from "./constants.js";
 
@@ -58,7 +61,7 @@ export function projectedFallbackAnchor({ ray, anchors, camera, tapCss, canvasCs
 }
 
 /** Which branch of the rule decided a pick (the `reason` of a `toy-tap`). */
-export const PICK_REASON = Object.freeze({ VOLUME: "volume", FALLBACK: "fallback", NONE: "none" });
+export const PICK_REASON = Object.freeze({ VOLUME: "volume", FALLBACK: "fallback", NONE: "none", PANEL: "panel" });
 
 /**
  * Pick at a tap. `splatHit` is { distance, point } from the splat raycast, or null.
@@ -75,4 +78,35 @@ export function pickAnchor({ ray, anchors, splatHit, camera, tapCss, canvasCssSi
     return { anchor: fallback, point: splatHit.point, reason: fallback ? PICK_REASON.FALLBACK : PICK_REASON.NONE };
   }
   return { anchor: null, point: null, reason: PICK_REASON.NONE };
+}
+
+/** The nearer of two { distance, point } hits (either may be null). */
+const nearerHit = (first, second) => (!first ? second : !second ? first : first.distance <= second.distance ? first : second);
+
+/** The anchor of `toyId` nearest to `point` (for the highlight ring), or null. */
+function nearestAnchorOfToy(anchors, toyId, point) {
+  let best = null;
+  for (const anchor of anchors) {
+    if (anchor.toyId !== toyId) continue;
+    const distance = point.distanceTo(scratchPoint.fromArray(anchor.position));
+    if (!best || distance < best.distance) best = { anchor, distance };
+  }
+  return best ? best.anchor : null;
+}
+
+/**
+ * Pick at a tap with panels. `panelHit` is { distance, point, panel } from the panel raycast, or null.
+ * Returns { toyId, anchor (to highlight, or null), point (THREE.Vector3 or null), reason (PICK_REASON), panelId }.
+ */
+export function pickAtTap({ ray, anchors, splatHit, panelHit, camera, tapCss, canvasCssSize }) {
+  if (panelHit) {
+    const splatInFront = splatHit && splatHit.distance < panelHit.distance - PICK.OCCLUDER_MARGIN_M;
+    const toyId = panelHit.panel.toyId;
+    if (!splatInFront && toyId) {
+      return { toyId, anchor: nearestAnchorOfToy(anchors, toyId, panelHit.point), point: panelHit.point, reason: PICK_REASON.PANEL, panelId: panelHit.panel.id };
+    }
+  }
+  const surfaceHit = nearerHit(splatHit, panelHit);
+  const { anchor, point, reason } = pickAnchor({ ray, anchors, splatHit: surfaceHit, camera, tapCss, canvasCssSize });
+  return { toyId: anchor ? anchor.toyId : null, anchor, point, reason, panelId: surfaceHit && surfaceHit === panelHit ? panelHit.panel.id : null };
 }
