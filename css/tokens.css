@@ -1,0 +1,80 @@
+/* ACTIVE TOKENS: an exact copy of directions/a.css below this header (a test enforces it).
+   To switch the look, copy another directions/*.css here and keep this two-line header. */
+/* Direction A: Candlelit spruce.
+   Intent: the hush of a Christmas Eve candlelight service. A deep spruce ground lets the lit toy pile
+   glow; one candle-gold accent is spent only on the numbers that matter; a warm display serif carries the
+   thanks. Every look decision for the page lives in this file; layout CSS reads only these names. */
+:root {
+  color-scheme: dark;
+
+  /* Colour. Contrast checked with the visual-design skill's wcag_contrast.py (see css/CLAUDE.md). */
+  --bg: #13241e;             /* sheet ground */
+  --surface: #1c322a;        /* card, buttons */
+  --ink: #f4ede0;            /* body text */
+  --ink-soft: #bdb7a7;       /* secondary text */
+  --rule: #2e463c;           /* hairlines */
+  --accent: #e8bd66;         /* candle gold: headline number, emphasised counts, progress, focus */
+  --on-accent: #13241e;
+  --bar: #6f9483;            /* data bars (graphics, >= 3:1 on --bg) */
+  --focus: #e8bd66;
+  --stage-bg: #0d1a15;       /* behind the poster, canvas and card photos */
+  --stage-ink: #f7f1e6;      /* title over the stage */
+  --stage-ink-soft: #d6cfbf;
+  --scrim: 11 24 19;         /* rgb triplet for the card backdrop */
+  --sheet-shadow: 0 -1px 0 #2e463c, 0 -12px 32px rgb(0 0 0 / 0.35);
+
+  /* Type */
+  --font-display: "Gloock", "Iowan Old Style", Georgia, serif;
+  --font-body: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+  --t-xs: 0.875rem;
+  --t-sm: 1rem;
+  --t-md: 1.125rem;
+  --t-lg: 1.375rem;
+  --t-xl: clamp(1.875rem, 1.2vw + 1.5rem, 2.5rem);
+  --t-title: clamp(2.75rem, 3.2vw + 1.9rem, 4.75rem);
+  --t-headline: clamp(5.75rem, 7vw + 3rem, 10.5rem);   /* the largest thing on the page */
+  --t-step-title: clamp(1.875rem, 1.5vw + 1.4rem, 3rem);
+  --t-step-copy: clamp(1.125rem, 0.45vw + 1rem, 1.5rem);
+  --t-label-count: clamp(1.125rem, 0.9vw + 0.85rem, 1.875rem);
+  --t-label-name: clamp(0.875rem, 0.3vw + 0.8rem, 1.0625rem);
+
+  /* Space (4 px base) */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px; --s5: 20px;
+  --s6: 24px; --s7: 32px; --s8: 40px; --s9: 56px;
+
+  /* Shape */
+  --radius-sheet: 22px;
+  --radius-card: 20px;
+  --radius-control: 999px;
+  --radius-bar: 2px;
+  --radius-image: 12px;
+  --bar-height: 10px;
+  --grip-width: 40px;        /* the card's drag handle on phones */
+  --grip-height: 4px;
+  --grip-fill: #4d665b;
+  --grip-border: 0px;
+
+  /* Geometry and motion */
+  --touch: 44px;
+  --card-width-wide: 34rem;
+  --bar-label-width: 11em;
+  --dur-fast: 150ms;
+  --dur-sheet: 360ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Story tiles: small photographs on the dark ground */
+  --tile-radius: 7px;            /* at the 96 px base size; scales with the tile */
+  --tile-ring: rgb(244 237 224 / 0.16);   /* hairline that lifts a tile off the ground */
+  --tile-plain: #22392f;         /* tiles for toys without a photo: quiet, close to the ground */
+  --tile-glyph: #5e7a6d;
+  --tile-dim: 0.16;              /* opacity of tiles outside an emphasised group */
+  --swatch-sat: 24%;             /* unused in A; kept for directions that tint card-less tiles */
+  --swatch-light: 36%;
+  --on-swatch: #f4ede0;
+  --dur-move: 820ms;
+  --stagger: 760ms;              /* spread of the wave down the field: rows fill in turn */
+  --ease-move: cubic-bezier(0.45, 0, 0.15, 1);   /* unhurried start, long gentle settle */
+  --measure: 34rem;
+}

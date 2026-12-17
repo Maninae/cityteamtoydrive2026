@@ -1,0 +1,64 @@
+/* Reset, type defaults, focus, shared helpers and reduced motion. Reads only tokens.
+   Once the tile story is built (html.story-ready) the generated bars become screen-reader-only. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--stage-bg);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--t-md);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden,
+html.story-ready .numbers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.js-only { display: none; }
+html.js .js-only { display: inline; }
+
+/* Generous section rhythm: whitespace carries the elegance. */
+.section-title {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-xl);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.1;
+}
+.section-lede {
+  margin-top: var(--s3);
+  max-width: var(--measure);
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

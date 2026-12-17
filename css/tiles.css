@@ -1,0 +1,76 @@
+/* The story's tiles (small photographs of each toy) and the group labels beside them.
+   Tiles never change layout properties: one fixed 96 px box each, moved only by transform and opacity
+   (js/page/tile-field.js). --inv is 1 / scale, so the hairline ring stays one CSS pixel at any size;
+   the corner radius scales with the tile, so every tile has the same proportions at a given moment. */
+.tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  border-radius: var(--tile-radius);
+  background: var(--surface);
+  opacity: 0;
+  contain: strict;
+  backface-visibility: hidden;
+  transition: transform var(--dur-move) var(--ease-move), opacity 520ms var(--ease-move);
+}
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 calc(var(--inv, 1) * 1px) var(--tile-ring);
+  pointer-events: none;
+}
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+.tile--plain {
+  display: grid;
+  place-items: center;
+  background: var(--tile-plain);
+  color: var(--tile-glyph);
+}
+.tile--plain svg { width: 44%; height: 44%; }
+.tile-field:not([data-interactive]) .tile { pointer-events: none; }
+.tile-field[data-interactive] .tile { cursor: pointer; }
+
+/* ---------- Group labels: the count reads as a number, the name wraps instead of truncating ---------- */
+.tile-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 100;              /* above tiles in flight, so a name is never covered mid-move */
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 360ms var(--ease-move), transform var(--dur-move) var(--ease-move);
+}
+.tile-label[data-shown] { opacity: 1; transition-delay: 380ms; }
+.tile-label[data-shown][data-dimmed] { opacity: 0.32; transition-delay: 0ms; }
+.tile-label-count {
+  flex: none;
+  min-width: 1.55em;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-label-count);
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink);
+}
+.tile-label-name {
+  min-width: 0;
+  margin-left: 0.6em;
+  font-size: var(--t-label-name);
+  line-height: 1.2;
+  color: var(--ink-soft);
+  overflow-wrap: break-word;
+}
+.tile-label[data-emphasis] .tile-label-count { color: var(--accent); }
+.tile-label[data-emphasis] .tile-label-name { color: var(--ink); }
+
+.tile-field--static .tile,
+.tile-field--static .tile-label { transition: none; }

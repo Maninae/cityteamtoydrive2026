@@ -1,0 +1,128 @@
+/* The toy card: a <dialog> filled from a toy's <details> (js/page/card.js). Phones: a sheet that rises
+   from the bottom, with a handle; drag it down to dismiss (--drag follows the finger). Wide screens: a
+   centred card. The photo is never cropped: it sits whole on the stage colour. */
+.card {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(88dvh, 760px);
+  margin: 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sheet-shadow);
+  transform: translateY(var(--drag, 0px));
+  transition: transform var(--dur-sheet) var(--ease);
+}
+.card[open] { animation: card-rise var(--dur-sheet) var(--ease); }
+.card[data-dragging] { transition: none; }
+.card[data-closing] { transform: translateY(100%); transition-duration: 220ms; }
+.card::backdrop { background: rgb(var(--scrim) / 0.55); }
+@keyframes card-rise { from { transform: translateY(100%); } }
+
+.card-handle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: 96px;
+  height: 28px;
+  transform: translateX(-50%);
+  cursor: grab;
+  touch-action: none;
+}
+.card-handle::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: var(--grip-width);
+  height: var(--grip-height);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: var(--grip-fill);
+  border: var(--grip-border) solid var(--rule);
+}
+
+.card-close-form {
+  position: absolute;
+  top: var(--s3);
+  right: var(--s3);
+  z-index: 3;
+}
+.card-close {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.card-media { padding: calc(var(--s7) + var(--s2)) var(--s5) 0; }
+.card-media:empty { display: none; }
+.card-media img {
+  width: 100%;
+  max-height: 46dvh;
+  object-fit: contain;
+  border-radius: var(--radius-image);
+  background: var(--stage-bg);
+}
+
+.card-text { padding: var(--s5) var(--s5) var(--s7); }
+.card-media:empty + .card-text { padding-top: calc(var(--s9) + var(--s2)); padding-right: calc(var(--touch) + var(--s5)); }
+
+.card-title {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-xl);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.card-count {
+  margin-top: var(--s3);
+  color: var(--accent);
+  font-size: var(--t-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.card-count:empty { display: none; }
+.card-meta {
+  margin-top: var(--s1);
+  color: var(--ink-soft);
+  font-size: var(--t-md);
+  line-height: 1.45;
+}
+
+@media (min-width: 900px) {
+  .card {
+    inset: 0;
+    height: fit-content;
+    margin: auto;
+    width: var(--card-width-wide);
+    max-height: calc(100dvh - 2 * var(--s8));
+    border-radius: var(--radius-card);
+    transform: none;
+  }
+  .card[open] { animation: card-appear 260ms var(--ease); }
+  .card[data-closing] { opacity: 0; transform: scale(0.98); transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
+  .card-handle { display: none; }
+  .card-media { padding: var(--s5) var(--s5) 0; }
+  .card-media img { max-height: 58vh; }
+  .card-text { padding: var(--s6) var(--s7) var(--s7); }
+  @keyframes card-appear { from { opacity: 0; transform: scale(0.97); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[open] { animation: none; }
+}

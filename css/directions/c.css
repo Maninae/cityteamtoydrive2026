@@ -1,0 +1,78 @@
+/* Direction C: First snow.
+   Intent: a quiet white morning after a snowfall. Cool paper-white ground and deep navy ink leave all
+   the warmth to the toys; a single cardinal red marks the headline number; a fine high-contrast serif
+   for the title over a frosted scrim, with crisp sans text beneath. */
+:root {
+  color-scheme: light;
+
+  /* Colour. Contrast checked with the visual-design skill's wcag_contrast.py (see css/CLAUDE.md). */
+  --bg: #f4f6f8;             /* sheet ground */
+  --surface: #ffffff;        /* card, buttons */
+  --ink: #16202d;            /* body text */
+  --ink-soft: #4f5c6c;       /* secondary text */
+  --rule: #dde3ea;           /* hairlines */
+  --accent: #ad1f2b;         /* candle gold: headline number, progress, focus */
+  --on-accent: #ffffff;
+  --bar: #7a8ca1;            /* data bars (graphics, >= 3:1 on --bg) */
+  --focus: #ad1f2b;
+  --stage-bg: #e3e8ee;       /* behind the poster and canvas */
+  --stage-ink: #16202d;      /* title over the stage */
+  --stage-ink-soft: #3f4b5a;
+  --scrim: 244 246 248;         /* rgb triplet for the title scrim and the card backdrop */
+  --sheet-shadow: 0 -1px 0 #dde3ea, 0 -12px 32px rgb(22 32 45 / 0.12);
+
+  /* Type */
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-body: "Instrument Sans", -apple-system, system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.005em;
+  --t-xs: 0.875rem;
+  --t-sm: 1rem;
+  --t-md: 1.125rem;
+  --t-lg: 1.375rem;
+  --t-xl: clamp(1.875rem, 1.3vw + 1.5rem, 2.625rem);
+  --t-title: clamp(2.75rem, 3.4vw + 1.9rem, 5rem);
+  --t-headline: clamp(6rem, 7.5vw + 3rem, 11rem);   /* the largest thing on the page */
+  --t-step-title: clamp(1.875rem, 1.5vw + 1.4rem, 3rem);
+  --t-step-copy: clamp(1.125rem, 0.45vw + 1rem, 1.5rem);
+  --t-label-count: clamp(1.125rem, 0.9vw + 0.85rem, 1.875rem);
+  --t-label-name: clamp(0.875rem, 0.3vw + 0.8rem, 1.0625rem);
+
+  /* Space (4 px base) */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px; --s5: 20px;
+  --s6: 24px; --s7: 32px; --s8: 40px; --s9: 56px;
+
+  /* Shape */
+  --radius-sheet: 16px;
+  --radius-card: 16px;
+  --radius-control: 999px;
+  --radius-bar: 6px;
+  --radius-image: 12px;
+  --bar-height: 8px;
+  --grip-width: 40px;        /* the sheet's drag handle */
+  --grip-height: 4px;
+  --grip-fill: #c3ccd6;
+  --grip-border: 0px;
+
+  /* Geometry and motion */
+  --touch: 44px;
+  --card-width-wide: 34rem;
+  --bar-label-width: 10.5em;
+  --dur-fast: 150ms;
+  --dur-sheet: 360ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Story tiles */
+  --tile-radius: 3px;            /* at the 96 px base size; scales with the tile */
+  --tile-ring: rgb(22 32 45 / 0.16);
+  --tile-plain: #e3e8ee;
+  --tile-glyph: #93a1b2;
+  --tile-dim: 0.16;              /* opacity of tiles outside an emphasised group */
+  --swatch-sat: 26%;            /* card-less tiles: hsl(hue var(--swatch-sat) var(--swatch-light)) */
+  --swatch-light: 38%;
+  --on-swatch: #ffffff;
+  --dur-move: 820ms;
+  --stagger: 760ms;              /* spread of the wave down the field: rows fill in turn */
+  --ease-move: cubic-bezier(0.45, 0, 0.15, 1);
+  --measure: 34rem;
+}

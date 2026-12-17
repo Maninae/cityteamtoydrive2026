@@ -1,0 +1,78 @@
+/* Direction B: Kraft and holly.
+   Intent: parcels wrapped by hand on a church-hall table. Kraft paper ground, dark-brown ink, one holly
+   green for the headline number; a sturdy grotesque that reads like a rubber-stamped gift tag, and a
+   tag eyelet for the drag handle. Warm and homemade without a single snowflake. */
+:root {
+  color-scheme: light;
+
+  /* Colour. Contrast checked with the visual-design skill's wcag_contrast.py (see css/CLAUDE.md). */
+  --bg: #e6d7bc;             /* sheet ground */
+  --surface: #f3eadb;        /* card, buttons */
+  --ink: #2a2017;            /* body text */
+  --ink-soft: #5a4b3a;       /* secondary text */
+  --rule: #cdbb9a;           /* hairlines */
+  --accent: #24603f;         /* candle gold: headline number, progress, focus */
+  --on-accent: #f6efe2;
+  --bar: #8a7350;            /* data bars (graphics, >= 3:1 on --bg) */
+  --focus: #24603f;
+  --stage-bg: #2a2119;       /* behind the poster and canvas */
+  --stage-ink: #f6efe2;      /* title over the stage */
+  --stage-ink-soft: #e2d6c1;
+  --scrim: 36 28 20;         /* rgb triplet for the title scrim and the card backdrop */
+  --sheet-shadow: 0 -1px 0 #cdbb9a, 0 -10px 28px rgb(42 32 23 / 0.28);
+
+  /* Type */
+  --font-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+  --t-xs: 0.875rem;
+  --t-sm: 1rem;
+  --t-md: 1.125rem;
+  --t-lg: 1.375rem;
+  --t-xl: clamp(1.75rem, 1.2vw + 1.4rem, 2.375rem);
+  --t-title: clamp(2.5rem, 3vw + 1.75rem, 4.5rem);
+  --t-headline: clamp(5.25rem, 7vw + 2.75rem, 10rem);   /* the largest thing on the page */
+  --t-step-title: clamp(1.875rem, 1.5vw + 1.4rem, 3rem);
+  --t-step-copy: clamp(1.125rem, 0.45vw + 1rem, 1.5rem);
+  --t-label-count: clamp(1.125rem, 0.9vw + 0.85rem, 1.875rem);
+  --t-label-name: clamp(0.875rem, 0.3vw + 0.8rem, 1.0625rem);
+
+  /* Space (4 px base) */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px; --s5: 20px;
+  --s6: 24px; --s7: 32px; --s8: 40px; --s9: 56px;
+
+  /* Shape */
+  --radius-sheet: 10px;
+  --radius-card: 10px;
+  --radius-control: 6px;
+  --radius-bar: 0px;
+  --radius-image: 4px;
+  --bar-height: 12px;
+  --grip-width: 14px;        /* the sheet's drag handle */
+  --grip-height: 14px;
+  --grip-fill: transparent;
+  --grip-border: 3px;
+
+  /* Geometry and motion */
+  --touch: 44px;
+  --card-width-wide: 34rem;
+  --bar-label-width: 10.5em;
+  --dur-fast: 150ms;
+  --dur-sheet: 360ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Story tiles */
+  --tile-radius: 4px;            /* at the 96 px base size; scales with the tile */
+  --tile-ring: rgb(42 32 23 / 0.22);
+  --tile-plain: #d8c6a5;
+  --tile-glyph: #8a7350;
+  --tile-dim: 0.2;              /* opacity of tiles outside an emphasised group */
+  --swatch-sat: 30%;            /* card-less tiles: hsl(hue var(--swatch-sat) var(--swatch-light)) */
+  --swatch-light: 34%;
+  --on-swatch: #f6efe2;
+  --dur-move: 820ms;
+  --stagger: 760ms;              /* spread of the wave down the field: rows fill in turn */
+  --ease-move: cubic-bezier(0.45, 0, 0.15, 1);
+  --measure: 34rem;
+}

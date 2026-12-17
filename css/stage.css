@@ -1,0 +1,108 @@
+/* The reserved 3D section (#stage): hidden unless a scene exists (js/page/viewer-section.js). Poster
+   under the viewer's canvas, a thin loading line, a centred action and a bottom dock for notes. */
+.stage {
+  position: relative;
+  height: 82vh;
+  height: 82svh;
+  margin: var(--s8) calc(env(safe-area-inset-right) + var(--s4)) 0 calc(env(safe-area-inset-left) + var(--s4));
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--stage-bg);
+  color: var(--stage-ink);
+}
+.stage-poster,
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage-poster { object-fit: cover; }
+.stage-canvas {
+  display: block;
+  touch-action: none;   /* a finger on the scene orbits; the page scrolls everywhere else */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage-canvas:focus-visible { outline-offset: -4px; }
+.stage[data-view="poster"] .stage-canvas { visibility: hidden; }
+
+/* Thin progress line under the status bar. */
+.loadbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.loadbar-fill {
+  display: block;
+  height: 100%;
+  width: calc(var(--progress, 0) * 100%);
+  background: var(--accent);
+  transition: width var(--dur-fast) linear;
+}
+.loadbar[data-indeterminate] .loadbar-fill {
+  width: 30%;
+  animation: loadbar-sweep 1.4s var(--ease) infinite;
+}
+@keyframes loadbar-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(340%); }
+}
+
+/* Centre actions (reload, load on data saver) and the bottom dock (notes, Back to 3D). */
+.stage-actions {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.stage-dock {
+  position: absolute;
+  left: var(--s4);
+  right: var(--s4);
+  bottom: var(--s4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  pointer-events: none;
+}
+.stage-dock > * { pointer-events: auto; }
+
+.stage-note {
+  max-width: 36ch;
+  padding: var(--s2) var(--s4);
+  border-radius: var(--radius-image);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  line-height: 1.4;
+}
+.stage-note:empty { display: none; }
+
+.stage-button {
+  min-height: var(--touch);
+  min-width: var(--touch);
+  padding: 0 var(--s5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.stage-button--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (min-width: 900px) {
+  .stage { margin-inline: var(--s8); height: 86vh; }
+}

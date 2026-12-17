@@ -1,0 +1,97 @@
+/* The opening (kicker, title, the headline number, thanks, hero photo) and the closing. Tokens only.
+   The opening is the story's first step: in scroll mode its photo is drawn on the sticky stage
+   (story.css) and the figure here stays only for screen readers; without JavaScript and under reduced
+   motion it is an ordinary block with the photo beside or below the words.
+   Hierarchy: the headline number is the largest mark, then the title, then the thanks. */
+.kicker {
+  color: var(--ink-soft);
+  font-size: var(--t-sm);
+  letter-spacing: 0.01em;
+}
+
+.title {
+  margin-top: var(--s2);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-title);
+  letter-spacing: var(--display-tracking);
+  line-height: 1;
+}
+
+.headline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.35em;
+  margin-top: var(--s4);
+  color: var(--ink-soft);
+  font-size: var(--t-lg);
+}
+.headline-number {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-headline);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.thanks {
+  margin-top: var(--s5);
+  max-width: 26ch;
+  font-size: var(--t-lg);
+  line-height: 1.4;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.hero { margin: 0; }
+.hero img {
+  width: 100%;
+  border-radius: var(--radius-image);
+  background: var(--surface);
+}
+
+/* Without the sticky stage (no JavaScript, reduced motion): words first, then the photo. */
+.story:not([data-mode="scroll"]) .opening {
+  display: grid;
+  gap: var(--s8);
+  padding: calc(env(safe-area-inset-top) + var(--s9)) calc(env(safe-area-inset-right) + var(--s5)) var(--s8) calc(env(safe-area-inset-left) + var(--s5));
+}
+
+/* ---------- Closing ---------- */
+.closing {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 85svh;
+  padding: var(--s9) calc(env(safe-area-inset-right) + var(--s5)) calc(env(safe-area-inset-bottom) + var(--s9)) calc(env(safe-area-inset-left) + var(--s5));
+  text-align: center;
+  border-top: 1px solid var(--rule);
+}
+.closing-mark { width: 28px; height: 28px; color: var(--accent); }
+.closing-thanks {
+  margin-top: var(--s6);
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-title);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.closing-line { margin-top: var(--s7); font-size: var(--t-lg); line-height: 1.4; }
+.closing-method { margin-top: var(--s3); color: var(--ink-soft); font-size: var(--t-md); }
+
+@media (min-width: 900px) {
+  .story:not([data-mode="scroll"]) .opening {
+    grid-template-columns: minmax(20rem, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    min-height: 100vh;
+    padding: var(--s9) var(--s9);
+    gap: var(--s9);
+  }
+  .story:not([data-mode="scroll"]) .hero img { max-height: calc(100vh - 2 * var(--s9)); width: auto; margin-inline: auto; }
+  .closing { min-height: 100vh; }
+}

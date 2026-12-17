@@ -1,0 +1,136 @@
+/* The story's frame. Phone: a sticky full-height stage (photo, then tiles) with a caption below it;
+   the step boxes are invisible scroll spacers. Wide: step words in a left third, the sticky stage in
+   the right two thirds. Reduced motion ([data-mode="static"]): no stage; each step has a still panel.
+   Without JavaScript (no data-mode) only the opening shows; the numbers and list follow it.
+   Tiles and labels themselves are styled in tiles.css. */
+.story { position: relative; --caption-room: max(176px, 21svh); --intro-room: 280px; }
+
+/* ---------- Without the sticky stage: no JavaScript shows the opening alone ---------- */
+.story:not([data-mode="scroll"]) .story-graphic,
+.story:not([data-mode]) .step:not(.step--intro) { display: none; }
+
+/* ---------- Scroll mode: the sticky stage ---------- */
+.story-graphic {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+}
+
+.tile-field {
+  position: absolute;
+  inset: calc(env(safe-area-inset-top) + var(--s4)) calc(env(safe-area-inset-right) + var(--s4)) var(--caption-room) calc(env(safe-area-inset-left) + var(--s4));
+}
+
+/* The photo of the pile; it dissolves into the tiles when the mosaic step arrives. */
+.field-photo {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--s4));
+  left: 0;
+  right: 0;
+  width: auto;
+  max-width: calc(100% - 2 * var(--s4));
+  height: calc(100svh - var(--intro-room) - var(--s4));
+  margin-inline: auto;
+  object-fit: cover;
+  border-radius: var(--radius-image);
+  opacity: 0;
+  transform: scale(1.035);
+  transition: opacity 640ms var(--ease-move), transform var(--dur-move) var(--ease-move);
+}
+.field-photo[data-shown] { opacity: 1; transform: none; transition-delay: 120ms; }
+
+.story-steps { position: relative; }
+.story[data-mode="scroll"] .story-steps {
+  margin-top: -100vh;
+  margin-top: -100svh;
+  pointer-events: none;
+}
+
+.story[data-mode="scroll"] .step { min-height: 100vh; min-height: 100svh; }
+.story[data-mode="scroll"] .step:last-child { min-height: 130svh; }
+.story[data-mode="scroll"] .step-box,
+.story[data-mode="scroll"] .hero {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Phone caption: the active step's words, cloned from its box. */
+.story-caption {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + var(--s5));
+  right: calc(env(safe-area-inset-right) + var(--s5));
+  bottom: calc(env(safe-area-inset-bottom) + var(--s6));
+  max-width: var(--measure);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+}
+.story-caption[data-shown] { opacity: 1; transform: none; }
+.story-caption[data-step="intro"] .title { font-size: clamp(2.25rem, 9vw, 3rem); }
+.story-caption[data-step="intro"] .headline { margin-top: var(--s2); }
+.story-caption[data-step="intro"] .thanks { margin-top: var(--s3); font-size: var(--t-md); max-width: 30ch; }
+.story:not([data-mode="scroll"]) .story-caption { display: none; }
+
+.step-title {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-step-title);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.step-copy {
+  margin-top: var(--s3);
+  max-width: 30ch;
+  font-size: var(--t-step-copy);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* ---------- Reduced motion: one still panel per step ---------- */
+.story[data-mode="static"] .step:not(.step--intro) {
+  padding: var(--s9) calc(env(safe-area-inset-right) + var(--s5)) 0 calc(env(safe-area-inset-left) + var(--s5));
+}
+.tile-field--static {
+  position: relative;
+  inset: auto;
+  height: min(78svh, 640px);
+  margin-top: var(--s6);
+}
+
+@media (min-width: 900px) {
+  .story { --caption-room: 0px; }
+  .story[data-mode="scroll"] {
+    display: grid;
+    grid-template-columns: minmax(20rem, 1fr) 2fr;
+    column-gap: var(--s9);
+    padding-inline: var(--s9) var(--s8);
+  }
+  .story[data-mode="scroll"] .story-graphic { grid-column: 2; grid-row: 1; align-self: start; }
+  .story[data-mode="scroll"] .story-steps { grid-column: 1; grid-row: 1; margin-top: 0; pointer-events: auto; }
+  .story[data-mode="scroll"] .tile-field { inset: var(--s9) 0; }
+  .story[data-mode="scroll"] .field-photo { top: var(--s9); height: calc(100svh - 2 * var(--s9)); max-width: 100%; }
+  .story[data-mode="scroll"] .story-caption { display: none; }
+  /* The active words hold at mid-height while their grouping shows, then hand over to the next. */
+  .story[data-mode="scroll"] .step-box {
+    position: sticky;
+    top: 50svh;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: opacity 500ms var(--ease);
+  }
+  .story[data-mode="scroll"] .step[data-active] .step-box { opacity: 1; }
+  .story[data-mode="static"] .story-steps { max-width: 80rem; margin-inline: auto; }
+  .story[data-mode="static"] .step:not(.step--intro) { padding-inline: var(--s9); }
+  .tile-field--static { height: min(80vh, 760px); }
+}
