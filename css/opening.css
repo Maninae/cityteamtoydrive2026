@@ -3,6 +3,7 @@
    beside the words on wide screens and under them on phones, the facts last. */
 .title {
   margin-top: var(--s2);
+  text-wrap: balance;
   font-family: var(--font-display);
   font-weight: var(--display-weight);
   font-size: var(--t-title);
@@ -31,7 +32,7 @@
 
 .thanks {
   margin-top: var(--s5);
-  max-width: 26ch;
+  max-width: 30ch;
   font-size: var(--t-lg);
   line-height: 1.4;
   color: var(--ink);

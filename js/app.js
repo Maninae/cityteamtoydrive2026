@@ -10,7 +10,7 @@ import { setUpEveryToy } from "./page/every-toy.js";
 import { enhanceGallery } from "./page/gallery.js";
 import { renderHomeFacts } from "./page/home.js";
 import { createRouter, VIEW } from "./page/router.js";
-import { headlineFigure } from "./page/toy-facts.js";
+import { headlineFigure, isApproximate } from "./page/toy-facts.js";
 import { setUpViewerSection } from "./page/viewer-section.js";
 
 const COUNT_UP_MS = 1600;
@@ -20,11 +20,12 @@ const reducedMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 
 document.documentElement.classList.add("js");
 
-/** Count the headline up from zero, easing out; a still number under reduced motion. */
-function showHeadline(figure) {
+/** Count the headline up from zero, easing out; a still number under reduced motion. "about" only when approximate. */
+function showHeadline(figure, approximate) {
   const headline = byId("headline");
   const number = byId("headline-number");
-  headline.setAttribute("aria-label", `about ${figure} toys`);
+  headline.querySelector(".headline-about").hidden = !approximate;
+  headline.setAttribute("aria-label", `${approximate ? "about " : ""}${figure} toys`);
   headline.hidden = false;
   if (reducedMotionQuery.matches) { number.textContent = String(figure); return; }
   const start = performance.now();
@@ -77,7 +78,8 @@ async function main() {
     pendingToyId = null;
   }
 
-  showHeadline(headlineFigure(toysDocument.headline, byId(DOM.STATS_SECTION_ID)?.dataset.headlineLabel));
+  const headlineLabel = byId(DOM.STATS_SECTION_ID)?.dataset.headlineLabel;
+  showHeadline(headlineFigure(toysDocument.headline, headlineLabel), isApproximate(toysDocument.headline, headlineLabel));
   renderHomeFacts(byId("home-facts"), toysDocument);
   setUpBreakdowns({ toysDocument, onToySelect: openToyById });
   enhanceGallery(byId(DOM.TOYS_SECTION_ID), {

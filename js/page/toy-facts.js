@@ -7,8 +7,15 @@ const OLDER_AGE_BANDS = ["9-12", "13+"];
 const HEADLINE_ROUNDING = 10;
 const SMALL_NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 export const ALL_AGES = "All ages";
+export const UNCATEGORIZED = "Uncategorized";   // listed last; not counted as a "kind" in sentences
 
-/** The rounded headline figure: 140 from { items: 138, approx: true }. Prefers the build's label. */
+/** True when the headline is rounded ("about 140"); the build's label decides, then the document's flag. */
+export function isApproximate(headline, label = null) {
+  if (label) return /about/i.test(label);
+  return Boolean(headline.approx);
+}
+
+/** The headline figure: 140 from the label "140" or "about 140", else from { items, approx }. */
 export function headlineFigure(headline, label = null) {
   const fromLabel = Number(/\d+/.exec(label || "")?.[0]);
   if (fromLabel) return fromLabel;
@@ -73,6 +80,7 @@ const inSentence = (name) => (/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() +
 /** The computed sentences: { kinds, ages, older, products, productCount }. */
 export function facts(toysDocument) {
   const categories = toysDocument.categories;
+  const namedKinds = categories.filter((group) => group.name !== UNCATEGORIZED);
   const ages = toysDocument.ageBands;
   const counted = countedToys(toysDocument);
   const total = sumQuantity(counted);
@@ -85,7 +93,7 @@ export function facts(toysDocument) {
   return {
     productCount,
     kinds: `The biggest group is ${inSentence(first.name)}, with ${first.items} toys, followed by ${inSentence(second.name)} with ${second.items}.`
-      + ` There are ${categories.length - 2} more kinds after that.`,
+      + ` There are ${namedKinds.length - 2} more kinds after that.`,
     ages: `The largest age group is ${ageWords(largestAge.name)}, with ${largestAge.items} toys.`
       + (teens ? ` There are ${teens.items} for teenagers` + (babies ? ` and ${babies.items} for babies and toddlers.` : ".") : ""),
     older: `${older} of the toys, about ${numberWord(1)} in ${numberWord(Math.round(total / older))}, are for kids 9 and older.`,

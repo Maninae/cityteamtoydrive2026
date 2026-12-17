@@ -106,7 +106,7 @@ html.js #every-toy[data-mode="cloud"].is-current {
   from { transform: translate(calc(-1 * var(--dx, 0px)), calc(-1 * var(--dy, 0px))); }
   to { transform: translate(var(--dx, 0px), var(--dy, 0px)); }
 }
-.cloud .toy-tile { border-radius: var(--radius-image); }
+.cloud .toy-tile { border-radius: var(--radius-image); box-shadow: var(--tile-lift); }
 
 @media (min-width: 900px) {
   html.js #every-toy[data-mode="cloud"].is-current { height: 100vh; height: 100svh; }

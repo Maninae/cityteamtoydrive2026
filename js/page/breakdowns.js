@@ -1,17 +1,20 @@
 // The By kind and By age views: their computed lede and one of two table designs.
 // PROTOTYPE ONLY: the owner is choosing between table A (ranked rows, breakdown-ranked.js) and table B
-// (kind-by-age matrix, breakdown-matrix.js). `?table=a|b` picks one, and a small switch under each lede
-// flips it in place. Once a design is chosen, delete the switch and the other renderer.
+// (kind-by-age matrix, breakdown-matrix.js). With no parameter the page shows the recommended mix: A on By kind,
+// B's band-by-band layout on By age. `?table=a|b` forces one design on both views, and a small switch under
+// each lede does the same in place. Once a design is chosen, delete the switch and the unused renderer.
 import { renderRankedTable } from "./breakdown-ranked.js";
 import { renderMatrix, renderAgeMix } from "./breakdown-matrix.js";
 import { facts, groupsBy } from "./toy-facts.js";
 
 const VARIANTS = ["a", "b"];
 const VARIANT_PARAM = "table";
+const DEFAULT_MIX = { kinds: "a", ages: "b" };
 
-function currentVariant() {
+/** { kinds, ages } variants: the parameter forces both, otherwise the recommended mix. */
+function currentVariants() {
   const requested = new URLSearchParams(location.search).get(VARIANT_PARAM);
-  return VARIANTS.includes(requested) ? requested : "a";
+  return VARIANTS.includes(requested) ? { kinds: requested, ages: requested } : { ...DEFAULT_MIX };
 }
 
 function buildSwitch(onChoose) {
@@ -42,24 +45,22 @@ export function setUpBreakdowns({ toysDocument, onToySelect }) {
   const agesContainer = document.getElementById("breakdown-ages");
   const switches = [];
 
-  function render(variant) {
-    if (variant === "b") {
-      renderMatrix(kindsContainer, { toysDocument, onToySelect });
-      renderAgeMix(agesContainer, { toysDocument });
-    } else {
-      renderRankedTable(kindsContainer, { groups: groupsBy(toysDocument, "category"), field: "category", caption: "Toys by kind", onToySelect });
-      renderRankedTable(agesContainer, { groups: groupsBy(toysDocument, "ageBand"), field: "ageBand", caption: "Toys by age", onToySelect });
-    }
-    for (const control of switches) {
-      for (const button of control.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.variant === variant));
-    }
+  function render({ kinds, ages }) {
+    if (kinds === "b") renderMatrix(kindsContainer, { toysDocument, onToySelect });
+    else renderRankedTable(kindsContainer, { groups: groupsBy(toysDocument, "category"), field: "category", caption: "Toys by kind", onToySelect });
+    if (ages === "b") renderAgeMix(agesContainer, { toysDocument });
+    else renderRankedTable(agesContainer, { groups: groupsBy(toysDocument, "ageBand"), field: "ageBand", caption: "Toys by age", onToySelect });
+    const shown = [kinds, ages];
+    switches.forEach((control, index) => {
+      for (const button of control.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.variant === shown[index]));
+    });
   }
 
   function choose(variant) {
     const url = new URL(location.href);
     url.searchParams.set(VARIANT_PARAM, variant);
     history.replaceState(null, "", url);
-    render(variant);
+    render({ kinds: variant, ages: variant });
   }
 
   for (const lede of ["kinds-lede", "ages-lede"]) {
@@ -67,5 +68,5 @@ export function setUpBreakdowns({ toysDocument, onToySelect }) {
     document.getElementById(lede).after(control);
     switches.push(control);
   }
-  render(currentVariant());
+  render(currentVariants());
 }

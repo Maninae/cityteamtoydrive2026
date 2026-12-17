@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-16T14:54:52-08:00",
+  "generated": "2026-12-17T13:31:19-08:00",
   "headline": {
-    "items": 138,
-    "approx": true
+    "items": 140,
+    "approx": false
   },
   "totals": {
     "items": 140,
@@ -42,11 +42,11 @@
       "items": 10
     },
     {
-      "name": "STEM and logic",
-      "items": 5
+      "name": "Sports and outdoor",
+      "items": 6
     },
     {
-      "name": "Sports and outdoor",
+      "name": "STEM and logic",
       "items": 5
     },
     {
@@ -67,6 +67,10 @@
     },
     {
       "name": "Other",
+      "items": 1
+    },
+    {
+      "name": "Uncategorized",
       "items": 1
     }
   ],
@@ -93,7 +97,7 @@
     },
     {
       "name": "All ages",
-      "items": 17
+      "items": 19
     }
   ],
   "toys": [
@@ -1268,66 +1272,6 @@
       "note": ""
     },
     {
-      "id": "gan-speed-cube",
-      "name": "GAN 3x3 speed cube",
-      "brand": "GAN",
-      "category": "STEM and logic",
-      "ageBand": "9-12",
-      "quantity": 1,
-      "confidence": "medium",
-      "card": "cards/gan-speed-cube.webp",
-      "cardAlt": "A white GAN 3x3 speed cube box showing the colorful cube",
-      "cardSource": "donated-item-photo",
-      "inPile": true,
-      "excludeFromHeadline": false,
-      "note": ""
-    },
-    {
-      "id": "pixel-art-challenge",
-      "name": "Learning Resources Pixel Art Challenge",
-      "brand": "Learning Resources",
-      "category": "STEM and logic",
-      "ageBand": "3-5",
-      "quantity": 2,
-      "confidence": "high",
-      "card": "cards/pixel-art-challenge.webp",
-      "cardAlt": "The side of a blue Learning Resources STEM Explorers Pixel Art Challenge box",
-      "cardSource": "donated-item-photo",
-      "inPile": true,
-      "excludeFromHeadline": false,
-      "note": ""
-    },
-    {
-      "id": "super-gross-chemistry-set",
-      "name": "Super Gross Chemistry Set",
-      "brand": "",
-      "category": "STEM and logic",
-      "ageBand": "6-8",
-      "quantity": 1,
-      "confidence": "medium",
-      "card": null,
-      "cardAlt": "",
-      "cardSource": null,
-      "inPile": true,
-      "excludeFromHeadline": false,
-      "note": ""
-    },
-    {
-      "id": "thinkfun-gravity-maze",
-      "name": "ThinkFun Gravity Maze",
-      "brand": "ThinkFun",
-      "category": "STEM and logic",
-      "ageBand": "6-8",
-      "quantity": 1,
-      "confidence": "high",
-      "card": "cards/thinkfun-gravity-maze.webp",
-      "cardAlt": "A ThinkFun Gravity Maze falling marble logic game box",
-      "cardSource": "donated-item-photo",
-      "inPile": true,
-      "excludeFromHeadline": false,
-      "note": ""
-    },
-    {
       "id": "galaxy-bouncy-ball",
       "name": "A galaxy-coloured bouncy ball",
       "brand": "",
@@ -1414,7 +1358,67 @@
       "cardAlt": "",
       "cardSource": null,
       "inPile": false,
-      "excludeFromHeadline": true,
+      "excludeFromHeadline": false,
+      "note": ""
+    },
+    {
+      "id": "gan-speed-cube",
+      "name": "GAN 3x3 speed cube",
+      "brand": "GAN",
+      "category": "STEM and logic",
+      "ageBand": "9-12",
+      "quantity": 1,
+      "confidence": "medium",
+      "card": "cards/gan-speed-cube.webp",
+      "cardAlt": "A white GAN 3x3 speed cube box showing the colorful cube",
+      "cardSource": "donated-item-photo",
+      "inPile": true,
+      "excludeFromHeadline": false,
+      "note": ""
+    },
+    {
+      "id": "pixel-art-challenge",
+      "name": "Learning Resources Pixel Art Challenge",
+      "brand": "Learning Resources",
+      "category": "STEM and logic",
+      "ageBand": "3-5",
+      "quantity": 2,
+      "confidence": "high",
+      "card": "cards/pixel-art-challenge.webp",
+      "cardAlt": "The side of a blue Learning Resources STEM Explorers Pixel Art Challenge box",
+      "cardSource": "donated-item-photo",
+      "inPile": true,
+      "excludeFromHeadline": false,
+      "note": ""
+    },
+    {
+      "id": "super-gross-chemistry-set",
+      "name": "Super Gross Chemistry Set",
+      "brand": "",
+      "category": "STEM and logic",
+      "ageBand": "6-8",
+      "quantity": 1,
+      "confidence": "medium",
+      "card": null,
+      "cardAlt": "",
+      "cardSource": null,
+      "inPile": true,
+      "excludeFromHeadline": false,
+      "note": ""
+    },
+    {
+      "id": "thinkfun-gravity-maze",
+      "name": "ThinkFun Gravity Maze",
+      "brand": "ThinkFun",
+      "category": "STEM and logic",
+      "ageBand": "6-8",
+      "quantity": 1,
+      "confidence": "high",
+      "card": "cards/thinkfun-gravity-maze.webp",
+      "cardAlt": "A ThinkFun Gravity Maze falling marble logic game box",
+      "cardSource": "donated-item-photo",
+      "inPile": true,
+      "excludeFromHeadline": false,
       "note": ""
     },
     {
@@ -1523,21 +1527,6 @@
       "note": ""
     },
     {
-      "id": "black-shrink-wrapped-item",
-      "name": "A black shrink-wrapped item with no label",
-      "brand": "",
-      "category": "Other",
-      "ageBand": "All ages",
-      "quantity": 1,
-      "confidence": "low",
-      "card": "cards/black-shrink-wrapped-item.webp",
-      "cardAlt": "A black fabric item sealed in clear shrink wrap",
-      "cardSource": "spread-photo",
-      "inPile": true,
-      "excludeFromHeadline": true,
-      "note": ""
-    },
-    {
       "id": "pochacco-backpack",
       "name": "A Pochacco backpack",
       "brand": "Sanrio",
@@ -1548,6 +1537,21 @@
       "card": "cards/pochacco-backpack.webp",
       "cardAlt": "A mint green Pochacco-print backpack in a clear plastic bag",
       "cardSource": "donated-item-photo",
+      "inPile": true,
+      "excludeFromHeadline": false,
+      "note": ""
+    },
+    {
+      "id": "black-shrink-wrapped-item",
+      "name": "A black shrink-wrapped item with no label",
+      "brand": "",
+      "category": "Uncategorized",
+      "ageBand": "All ages",
+      "quantity": 1,
+      "confidence": "low",
+      "card": "cards/black-shrink-wrapped-item.webp",
+      "cardAlt": "A black fabric item sealed in clear shrink wrap",
+      "cardSource": "spread-photo",
       "inPile": true,
       "excludeFromHeadline": false,
       "note": ""

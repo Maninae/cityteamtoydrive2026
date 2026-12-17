@@ -1,12 +1,12 @@
 {
   "name": "Thank you: the 2026 Christmas toy drive",
   "short_name": "Toy drive",
-  "description": "About 140 toys given by True North Church for CityTeam's 2026 Christmas toy drive, one square per toy.",
+  "description": "140 toys given by True North Church for CityTeam's 2026 Christmas toy drive.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#13241e",
-  "theme_color": "#13241e",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

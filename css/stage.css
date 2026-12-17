@@ -42,7 +42,7 @@
   display: block;
   height: 100%;
   width: calc(var(--progress, 0) * 100%);
-  background: var(--accent);
+  background: var(--stage-ink-soft);   /* the stage text colour: readable on the stage in every direction */
   transition: width var(--dur-fast) linear;
 }
 .loadbar[data-indeterminate] .loadbar-fill {

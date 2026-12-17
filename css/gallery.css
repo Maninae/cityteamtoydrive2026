@@ -1,7 +1,7 @@
 /* The build's bars (the no-JavaScript numbers, in the By kind view) and the build's list (rows that open
    in place without JavaScript; with it, the thumbnail grid of the Every toy view's List mode).
    Markup: docs/SPEC.md 0.3.2. */
-/* ---------- Headline without JavaScript: the build's own label ("about 140") ---------- */
+/* ---------- Headline without JavaScript: the build's own label ("140", or "about 140" when rounded) ---------- */
 #stats { margin-top: var(--s6); }
 #stats::before {
   content: attr(data-headline-label) " toys";

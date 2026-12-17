@@ -56,6 +56,7 @@
 
   /* Geometry and motion */
   --touch: 44px;
+  --nav-mark: var(--ink);        /* the current page's marker */
   --nav-width: 14.5rem;      /* the sidebar on wide screens */
   --tabbar-height: 56px;     /* the bottom tab bar on phones */
   --card-width-wide: 34rem;
@@ -69,6 +70,7 @@
   --tile-ring: rgb(244 237 224 / 0.16);   /* hairline that lifts a tile off the ground */
   --tile-plain: #22392f;         /* tiles for toys without a photo: quiet, close to the ground */
   --tile-glyph: #5e7a6d;
+  --tile-lift: none;            /* depth for cloud tiles (light directions add a shadow) */
   --tile-dim: 0.16;              /* opacity of tiles outside an emphasised group */
   --swatch-sat: 24%;             /* unused in A; kept for directions that tint card-less tiles */
   --swatch-light: 36%;

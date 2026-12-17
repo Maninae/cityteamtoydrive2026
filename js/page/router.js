@@ -95,6 +95,7 @@ export function createRouter({ navElement, baseTitle, isAvailable = () => true, 
       current = { ...current, ...route };
       history.replaceState(null, "", routeHash(current) + "");
     },
-    refresh: () => show(parseRoute(location.hash)),
+    /** Re-apply the current hash (after data or the 3D view becomes available); never moves focus. */
+    refresh: () => show(parseRoute(location.hash), { first: true }),
   };
 }

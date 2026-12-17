@@ -1,40 +1,44 @@
-/* ACTIVE TOKENS: an exact copy of directions/a.css below this header (a test enforces it).
+/* ACTIVE TOKENS: an exact copy of directions/d.css below this header (a test enforces it).
    To switch the look, copy another directions/*.css here and keep this two-line header. */
-/* Direction A: Candlelit spruce.
-   Intent: the hush of a Christmas Eve candlelight service. A deep spruce ground lets the lit toy pile
-   glow; one candle-gold accent is spent only on the numbers that matter; a warm display serif carries the
-   thanks. Every look decision for the page lives in this file; layout CSS reads only these names. */
+/* Direction D: True North light (owner's choice, Dec 17 2026).
+   Intent: sit beside the church's own site (truenorthsv.org, read Dec 17 2026): a white ground, near-black
+   text, the church navy as the one strong colour (it carries the "140" and nothing else loud), its light blue
+   as the soft tint, and one geometric sans throughout (Poppins 400 and 500; the church's site sets its sans in
+   paid faces, Brandon Grotesque and Sofia Pro). The 3D stage and card photos stay dark: the pile is lit and
+   photographed on a dark-edged scene, and a dark surround keeps the splat's soft edges from reading as grey haze.
+   Every look decision for the page lives in this file; layout CSS reads only these names. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  font-synthesis-weight: none;   /* only 400 and 500 ship; 600/700 resolve to 500 instead of a faked bold */
 
   /* Colour. Contrast checked with the visual-design skill's wcag_contrast.py (see css/CLAUDE.md). */
-  --bg: #13241e;             /* sheet ground */
-  --surface: #1c322a;        /* card, buttons */
-  --ink: #f4ede0;            /* body text */
-  --ink-soft: #bdb7a7;       /* secondary text */
-  --rule: #2e463c;           /* hairlines */
-  --accent: #e8bd66;         /* candle gold: headline number, emphasised counts, progress, focus */
-  --on-accent: #13241e;
-  --bar: #6f9483;            /* data bars (graphics, >= 3:1 on --bg) */
-  --focus: #e8bd66;
-  --stage-bg: #0d1a15;       /* behind the poster, canvas and card photos */
-  --stage-ink: #f7f1e6;      /* title over the stage */
-  --stage-ink-soft: #d6cfbf;
-  --scrim: 11 24 19;         /* rgb triplet for the card backdrop */
-  --sheet-shadow: 0 -1px 0 #2e463c, 0 -12px 32px rgb(0 0 0 / 0.35);
+  --bg: #ffffff;             /* sheet ground (the church site's white) */
+  --surface: #f3f6f9;        /* card, buttons, fields: a cool off-white */
+  --ink: #202020;             /* body text: the wordmark's near-black */
+  --ink-soft: #5a6673;        /* secondary text (the site's #b0b0b0 grey is too light for text) */
+  --rule: #dde4eb;            /* hairlines */
+  --accent: #004a97;          /* church navy: the headline number, the card count, progress, focus */
+  --on-accent: #ffffff;
+  --bar: #4f8cc2;             /* data bars: a blue between the church's two (3.6:1 on white) */
+  --focus: #004a97;
+  --stage-bg: #101b27;        /* behind the poster, canvas and card photos: navy-black, kept dark */
+  --stage-ink: #f5f7fa;       /* text over the stage */
+  --stage-ink-soft: #c9d3de;
+  --scrim: 16 27 39;          /* rgb triplet for the card backdrop */
+  --sheet-shadow: 0 -1px 0 #dde4eb, 0 -12px 32px rgb(16 27 39 / 0.18);
 
   /* Type */
-  --font-display: "Gloock", "Iowan Old Style", Georgia, serif;
-  --font-body: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
-  --display-weight: 400;
-  --display-tracking: -0.01em;
-  --t-xs: 0.875rem;
+  --font-display: "Poppins", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Poppins", "Avenir Next", system-ui, sans-serif;
+  --display-weight: 500;
+  --display-tracking: -0.025em;   /* a wide geometric sans needs tightening at display sizes */
+  --t-xs: 0.8125rem;
   --t-sm: 1rem;
-  --t-md: 1.125rem;
-  --t-lg: 1.375rem;
-  --t-xl: clamp(1.875rem, 1.2vw + 1.5rem, 2.5rem);
-  --t-title: clamp(2.75rem, 3.2vw + 1.9rem, 4.75rem);
-  --t-headline: clamp(5.75rem, 7vw + 3rem, 10.5rem);   /* the largest thing on the page */
+  --t-md: 1.0625rem;
+  --t-lg: 1.25rem;
+  --t-xl: clamp(1.625rem, 1vw + 1.3rem, 2.125rem);
+  --t-title: clamp(2.125rem, 2.4vw + 1.5rem, 3.5rem);
+  --t-headline: clamp(5.5rem, 7vw + 2.75rem, 10rem);   /* the largest thing on the page */
   --t-step-title: clamp(1.875rem, 1.5vw + 1.4rem, 3rem);
   --t-step-copy: clamp(1.125rem, 0.45vw + 1rem, 1.5rem);
   --t-label-count: clamp(1.125rem, 0.9vw + 0.85rem, 1.875rem);
@@ -53,11 +57,12 @@
   --bar-height: 10px;
   --grip-width: 40px;        /* the card's drag handle on phones */
   --grip-height: 4px;
-  --grip-fill: #4d665b;
+  --grip-fill: #c7d0da;
   --grip-border: 0px;
 
   /* Geometry and motion */
   --touch: 44px;
+  --nav-mark: #9ac5e7;       /* the current page's marker: the church light blue (decorative; the label also turns ink) */
   --nav-width: 14.5rem;      /* the sidebar on wide screens */
   --tabbar-height: 56px;     /* the bottom tab bar on phones */
   --card-width-wide: 34rem;
@@ -66,15 +71,16 @@
   --dur-sheet: 360ms;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Story tiles: small photographs on the dark ground */
+  /* Tiles: small photographs on the white ground */
   --tile-radius: 7px;            /* at the 96 px base size; scales with the tile */
-  --tile-ring: rgb(244 237 224 / 0.16);   /* hairline that lifts a tile off the ground */
-  --tile-plain: #22392f;         /* tiles for toys without a photo: quiet, close to the ground */
-  --tile-glyph: #5e7a6d;
+  --tile-ring: rgb(16 27 39 / 0.10);       /* hairline that keeps a pale photo off the white ground */
+  --tile-plain: #e5f0f9;         /* tiles for toys without a photo: the church light blue, softened */
+  --tile-glyph: #7f9ab3;
+  --tile-lift: 0 1px 2px rgb(16 27 39 / 0.08), 0 6px 18px rgb(16 27 39 / 0.10);   /* depth for cloud tiles on white */
   --tile-dim: 0.16;              /* opacity of tiles outside an emphasised group */
   --swatch-sat: 24%;             /* unused in A; kept for directions that tint card-less tiles */
   --swatch-light: 36%;
-  --on-swatch: #f4ede0;
+  --on-swatch: #202020;
   --dur-move: 820ms;
   --stagger: 760ms;              /* spread of the wave down the field: rows fill in turn */
   --ease-move: cubic-bezier(0.45, 0, 0.15, 1);   /* unhurried start, long gentle settle */
