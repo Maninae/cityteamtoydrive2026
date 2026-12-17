@@ -36,6 +36,19 @@
   <link rel="stylesheet" href="css/gallery.css">
   <link rel="stylesheet" href="css/stage.css">
   <link rel="stylesheet" href="css/card.css">
+  <!-- "toy-viewer" is the seam the page tests replace with tests/fake-viewer.js. The other entries are
+       the viewer's own, copied from vendor/VERSIONS.md. Nothing here loads unless assets/scene.json exists. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "toy-viewer": "./js/viewer/index.js",
+      "three": "./vendor/three.module.js",
+      "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js",
+      "three/addons/postprocessing/Pass.js": "./vendor/Pass.js",
+      "@sparkjsdev/spark": "./vendor/spark.module.min.js"
+    }
+  }
+  </script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>

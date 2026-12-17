@@ -1,0 +1,100 @@
+{
+ "frameVersion": "f1",
+ "assetVersion": "a1",
+ "tiers": [
+  {
+   "name": "phone",
+   "url": "pile-phone-a1.spz",
+   "splats": 341204,
+   "bytes": 9112694
+  },
+  {
+   "name": "laptop",
+   "url": "pile-laptop-a1.spz",
+   "splats": 1596267,
+   "bytes": 41585674
+  }
+ ],
+ "target": [
+  0.0,
+  0.131,
+  0.0
+ ],
+ "targetSlide": null,
+ "camera": {
+  "azimuthDeg": [
+   -80.5,
+   56.8
+  ],
+  "polarDeg": [
+   26.2,
+   55.5
+  ],
+  "distance": [
+   0.99,
+   1.76
+  ],
+  "start": {
+   "azimuthDeg": 10.65,
+   "polarDeg": 40.5,
+   "distance": 1.52
+  },
+  "fovDeg": 60.0
+ },
+ "bounds": {
+  "min": [
+   -1.14,
+   -0.3,
+   -0.9
+  ],
+  "max": [
+   1.18,
+   1.02,
+   1.37
+  ]
+ },
+ "photoViews": [
+  {
+   "id": "front",
+   "image": "photo-front-a1.jpg",
+   "width": 2116,
+   "height": 2822,
+   "pose": {
+    "position": [
+     -0.82972,
+     1.56561,
+     1.11507
+    ],
+    "quaternion": [
+     -0.412308,
+     -0.234017,
+     0.009484,
+     0.880425
+    ],
+    "fovYDeg": 69.67
+   }
+  },
+  {
+   "id": "back-left",
+   "image": "photo-back-left-a1.jpg",
+   "width": 2116,
+   "height": 2822,
+   "pose": {
+    "position": [
+     -1.00869,
+     1.1671,
+     -0.69598
+    ],
+    "quaternion": [
+     -0.206253,
+     -0.783134,
+     -0.350311,
+     0.470577
+    ],
+    "fovYDeg": 69.67
+   }
+  }
+ ],
+ "poster": "poster-a1.jpg",
+ "fallbackVideo": null
+}

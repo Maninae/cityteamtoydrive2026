@@ -51,6 +51,8 @@ export async function setUpViewerSection({ openToyById }) {
   sectionElement.hidden = false;
   let canvasElement = byId("scene");
   let failed = false;
+  // The current viewer's canvas is dead: no progress bar, and nothing turns the stage live until a restore.
+  let contextLost = false;
   const stageUi = createStageUi({
     stageElement: sectionElement,
     loadbarElement: byId("loadbar"),
@@ -73,7 +75,7 @@ export async function setUpViewerSection({ openToyById }) {
   function buildListeners() {
     return {
       [VIEWER_EVENT.PROGRESS]: ({ loaded, total }) => {
-        if (!failed) stageUi.setLoading(total > 0 ? loaded / total : "indeterminate");
+        if (!failed && !contextLost) stageUi.setLoading(total > 0 ? loaded / total : "indeterminate");
       },
       [VIEWER_EVENT.TIER]: () => { if (!failed) { stageUi.setLoading(null); stageUi.setView(STAGE_VIEW.LIVE); } },
       [VIEWER_EVENT.TOY_TAP]: ({ toyId }) => {
@@ -82,12 +84,15 @@ export async function setUpViewerSection({ openToyById }) {
       [VIEWER_EVENT.PHOTO_VIEW]: ({ id }) => stageUi.showBack(Boolean(id)),
       [VIEWER_EVENT.FAIL]: handleFail,
       [VIEWER_EVENT.CONTEXT_LOST]: () => {
+        contextLost = true;
         stageUi.setLoading(null);
         stageUi.setView(STAGE_VIEW.POSTER);
         stageUi.setNote(TEXT.contextLost);
         stageUi.showReload(true);
       },
       [VIEWER_EVENT.CONTEXT_RESTORED]: () => {
+        contextLost = false;
+        stageUi.setLoading(null);
         stageUi.showReload(false);
         stageUi.setNote("");
         stageUi.setView(STAGE_VIEW.LIVE);
@@ -97,6 +102,7 @@ export async function setUpViewerSection({ openToyById }) {
 
   async function startViewer() {
     failed = false;
+    contextLost = false;
     stageUi.showLoad(null);
     stageUi.setNote("");
     stageUi.setView(STAGE_VIEW.LOADING);
@@ -112,7 +118,7 @@ export async function setUpViewerSection({ openToyById }) {
       viewer.setInsets({ top: 0, right: 0, bottom: 0, left: 0 });
       // Resolution means the first tier is drawn; a viewer without a tier has already failed.
       if (!failed && !viewer.getState().tier) handleFail({ reason: FAIL_REASON.UNSUPPORTED, fatal: true });
-      else if (!failed) { stageUi.setLoading(null); stageUi.setView(STAGE_VIEW.LIVE); }
+      else if (!failed && !contextLost) { stageUi.setLoading(null); stageUi.setView(STAGE_VIEW.LIVE); }
     } catch (error) {
       console.warn("3D viewer unavailable:", error);
       handleFail({ reason: FAIL_REASON.LOAD_ERROR, fatal: true });
