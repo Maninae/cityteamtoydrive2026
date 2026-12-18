@@ -1,18 +1,18 @@
 {
  "frameVersion": "f1",
- "assetVersion": "a3",
+ "assetVersion": "a4",
  "tiers": [
   {
    "name": "phone",
-   "url": "pile-phone-a3.spz",
-   "splats": 334947,
-   "bytes": 8942057
+   "url": "pile-phone-a4.spz",
+   "splats": 332986,
+   "bytes": 8883147
   },
   {
    "name": "laptop",
-   "url": "pile-laptop-a3.spz",
-   "splats": 1572939,
-   "bytes": 40990904
+   "url": "pile-laptop-a4.spz",
+   "splats": 1560880,
+   "bytes": 40715572
   }
  ],
  "target": [
@@ -56,7 +56,7 @@
  "photoViews": [
   {
    "id": "front",
-   "image": "photo-front-a3.jpg",
+   "image": "photo-front-a4.jpg",
    "width": 2116,
    "height": 2822,
    "pose": {
@@ -76,7 +76,7 @@
   },
   {
    "id": "back-left",
-   "image": "photo-back-left-a3.jpg",
+   "image": "photo-back-left-a4.jpg",
    "width": 2116,
    "height": 2822,
    "pose": {
@@ -95,7 +95,7 @@
    }
   }
  ],
- "poster": "poster-a3.jpg",
+ "poster": "poster-a4.jpg",
  "fallbackVideo": null,
- "panels": "panels-a3.json"
+ "panels": "panels-a4.json"
 }

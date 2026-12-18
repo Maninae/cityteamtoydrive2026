@@ -1,6 +1,6 @@
 {
  "frameVersion": "f1",
- "assetVersion": "a3",
+ "assetVersion": "a4",
  "panels": [
   {
    "id": "goodnight-moon-lid",
@@ -27,7 +27,7 @@
      -0.50089
     ]
    ],
-   "image": "panel-goodnight-moon-lid-a3.jpg",
+   "image": "panel-goodnight-moon-lid-a4.jpg",
    "color": "#87924d",
    "doubleSided": false
   },
@@ -56,8 +56,37 @@
      -0.17701
     ]
    ],
-   "image": "panel-goodnight-moon-end-a3.jpg",
+   "image": "panel-goodnight-moon-end-a4.jpg",
    "color": "#e18b44",
+   "doubleSided": false
+  },
+  {
+   "id": "goodnight-moon-left",
+   "toyId": null,
+   "corners": [
+    [
+     0.61557,
+     0.63897,
+     -0.50089
+    ],
+    [
+     0.71159,
+     0.64057,
+     -0.17464
+    ],
+    [
+     0.71091,
+     0.58863,
+     -0.17701
+    ],
+    [
+     0.61489,
+     0.58703,
+     -0.50326
+    ]
+   ],
+   "image": "panel-goodnight-moon-left-a4.jpg",
+   "color": "#a24721",
    "doubleSided": false
   },
   {
@@ -85,7 +114,7 @@
      -0.22072
     ]
    ],
-   "image": "panel-carton-upper-right-a3.jpg",
+   "image": "panel-carton-upper-right-a4.jpg",
    "color": "#63492c",
    "doubleSided": false
   },
@@ -114,7 +143,7 @@
      -0.39223
     ]
    ],
-   "image": "panel-carton-upper-front-a3.jpg",
+   "image": "panel-carton-upper-front-a4.jpg",
    "color": "#584124",
    "doubleSided": false
   },
@@ -143,7 +172,7 @@
      -0.24248
     ]
    ],
-   "image": "panel-carton-lower-front-a3.jpg",
+   "image": "panel-carton-lower-front-a4.jpg",
    "color": "#635031",
    "doubleSided": false
   }
