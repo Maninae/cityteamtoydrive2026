@@ -1,7 +1,8 @@
-// The 3D view (#pile, holding #stage). It stays hidden, with its nav item, unless assets/scene.json
-// exists and parses; then both are shown, and the viewer is created (per docs/SPEC.md 0.3.4) only the
-// first time the view is opened, so visitors who never open it never download the splat. Nothing else
-// on the page mentions it, so a site without a scene shows no trace of it.
+// The 3D view's viewer lifecycle (#pile, holding #stage, at the foot of Home). It stays hidden, with its nav
+// item, unless assets/scene.json exists and parses; then both are shown, and the viewer is created (per
+// docs/SPEC.md 0.3.4) only on controller.activate(), which pile-modes.js calls as the reader scrolls toward
+// the stage or opens #pile, so visitors who never get there never download the splat. Nothing else on the
+// page mentions it, so a site without a scene shows no trace of it. Preview / explore modes: pile-modes.js.
 // - The viewer module loads through the import map's "toy-viewer" entry; any failure ends in the
 //   poster with a short note, never an exception.
 import { VIEWER_EVENT, VIEWER_MODE, FAIL_REASON, SCENE_URL, ANCHORS_URL } from "../contracts.js";
@@ -42,11 +43,17 @@ async function readScene() {
 export async function setUpViewerSection({ openToyById }) {
   let viewer = null;
   let started = false;
+  const readyListeners = [];
   const controller = {
     available: false,
     focusToy: (toyId) => viewer?.focusToy(toyId),
     clearFocus: () => viewer?.clearFocus(),
     activate() {},
+    /** The running viewer, or null before it starts (and after a failure that left no tier). */
+    viewer: () => viewer,
+    /** fn(viewer) after every viewer that drew its first tier (the first, and each reload). */
+    onViewerReady(fn) { readyListeners.push(fn); if (viewer?.getState().tier) fn(viewer); },
+    started: () => started,
   };
   const scene = await readScene();
   if (!scene) return controller;
@@ -78,9 +85,12 @@ export async function setUpViewerSection({ openToyById }) {
     stageUi.setNote(TEXT.unavailable);
   }
 
-  /** Listener map passed to createViewer, so progress and early failures are never missed. */
-  function buildListeners() {
-    return {
+  /**
+   * Listener map passed to createViewer, so progress and early failures are never missed. Every listener checks
+   * `isCurrent()`: a viewer superseded by a reload stays silent while it finishes starting.
+   */
+  function buildListeners(isCurrent) {
+    const listeners = {
       [VIEWER_EVENT.PROGRESS]: ({ loaded, total }) => {
         if (!failed && !contextLost) stageUi.setLoading(total > 0 ? loaded / total : "indeterminate");
       },
@@ -105,9 +115,17 @@ export async function setUpViewerSection({ openToyById }) {
         stageUi.setView(STAGE_VIEW.LIVE);
       },
     };
+    return Object.fromEntries(Object.entries(listeners).map(([name, listener]) => [name, (payload) => { if (isCurrent()) listener(payload); }]));
   }
 
+  // Each start gets a generation; a reload starts a new one. A start that resolves after a newer one began (a
+  // context loss before createViewer resolved, then Reload) destroys its viewer and touches nothing.
+  let generation = 0;
+
   async function startViewer() {
+    generation += 1;
+    const startGeneration = generation;
+    const isCurrent = () => startGeneration === generation;
     failed = false;
     contextLost = false;
     stageUi.showLoad(null);
@@ -116,27 +134,34 @@ export async function setUpViewerSection({ openToyById }) {
     stageUi.setLoading("indeterminate");
     try {
       const { createViewer } = await import(VIEWER_SPECIFIER);
-      viewer = await createViewer(canvasElement, {
+      if (!isCurrent()) return;
+      const created = await createViewer(canvasElement, {
         sceneUrl: new URL(SCENE_URL, document.baseURI).href,
         anchorsUrl: new URL(ANCHORS_URL, document.baseURI).href,
         mode: VIEWER_MODE.VISITOR,
-        listeners: buildListeners(),
+        listeners: buildListeners(isCurrent),
       });
+      if (!isCurrent()) { created.destroy(); return; }
+      viewer = created;
       viewer.setInsets({ top: 0, right: 0, bottom: 0, left: 0 });
       // Resolution means the first tier is drawn; a viewer without a tier has already failed.
       if (!failed && !viewer.getState().tier) handleFail({ reason: FAIL_REASON.UNSUPPORTED, fatal: true });
       else if (!failed && !contextLost) { stageUi.setLoading(null); stageUi.setView(STAGE_VIEW.LIVE); }
+      if (viewer.getState().tier) for (const fn of readyListeners) fn(viewer);
     } catch (error) {
+      if (!isCurrent()) return;
       console.warn("3D viewer unavailable:", error);
       handleFail({ reason: FAIL_REASON.LOAD_ERROR, fatal: true });
     }
   }
 
+  /** Reload: a viewer still starting is destroyed when it resolves (startViewer's generation check). */
   function reloadViewer() {
     stageUi.showReload(false);
     viewer?.destroy();
     viewer = null;
     const freshCanvas = canvasElement.cloneNode(false);
+    delete freshCanvas.dataset.routerFocus;  // app.js's no-ring marker belongs to the old canvas's focus
     canvasElement.replaceWith(freshCanvas);
     canvasElement = freshCanvas;
     wireCanvasKeys(canvasElement);
@@ -167,6 +192,7 @@ export async function setUpViewerSection({ openToyById }) {
   byId("load-3d").addEventListener("click", startViewer);
   byId("back-to-3d").addEventListener("click", () => viewer?.exitPhotoView());
 
+  controller.flashHint = (text, durationMs) => stageUi.flashHint(text, durationMs);
   controller.activate = () => {
     if (started) return;
     started = true;

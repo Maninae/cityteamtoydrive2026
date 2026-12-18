@@ -34,6 +34,9 @@ export const CAMERA = Object.freeze({
   FOCUS_TARGET_MAX_SHIFT_M: 0.45,
   // focusToy distance as a fraction of the way from far to near limit.
   FOCUS_DISTANCE_FRACTION: 0.6,
+  // A distance this close (relative) to a limit counts as at the limit: float noise there is not re-clamped
+  // (camera_rig.js, tolerateDistanceNoise), or the on-demand loop would draw forever.
+  DISTANCE_LIMIT_SLACK: 1e-9,
 });
 
 /** Idle sway (visitor mode only, never under prefers-reduced-motion). */
@@ -44,6 +47,14 @@ export const SWAY = Object.freeze({
   ANGULAR_SPEED_RAD_PER_S: 0.25,
   // Sway eases in over this long so it never jumps.
   EASE_IN_MS: 1500,
+});
+
+/** The page's scrolling preview (setInteractive(false), setPreviewTurn); never under prefers-reduced-motion. */
+export const PREVIEW = Object.freeze({
+  // setPreviewTurn(+-1) turns the camera this far from where it rests: the pile turns to face the reader as it rises.
+  TURN_DEG: 16,
+  // In the preview, idle sway starts after this long without scroll (SWAY.IDLE_MS when exploring).
+  SWAY_IDLE_MS: 1800,
 });
 
 /** Photo view. */
@@ -65,6 +76,8 @@ export const PHOTO = Object.freeze({
 /** Tier choice: upgrade only on a large, mouse-driven, fast device. */
 export const TIERS = Object.freeze({
   UPGRADE_MIN_VIEWPORT_CSS_PX: [1024, 700],
+  // The upgrade waits until the canvas measures at least this in both directions (a display:none stage measures 0).
+  UPGRADE_MIN_CANVAS_CSS_PX: 2,
   // SPEC 8.3: upgrade only when a first-tier frame costs under this (GPU timer, else frame gaps).
   UPGRADE_MAX_FRAME_MS: 20,
   // Frames measured after the warm-up frames (shader compiles, first sort) are discarded.
@@ -91,7 +104,7 @@ export const TIERS = Object.freeze({
 export const RENDER = Object.freeze({
   TOUCH_MAX_PIXEL_RATIO: 1.5,
   DESKTOP_MAX_PIXEL_RATIO: 2,
-  CLEAR_COLOR: 0x1d1d1f,
+  CLEAR_COLOR: 0x101b27,
   // Spark's anti-alias blur. Its default (pre 0, blur 0.3) drew small splats ~1 dB fainter than the
   // trainer's own renders of the a1 export; the classic 3DGS 0.3 pixel dilation matched them.
   SPLAT_PRE_BLUR_AMOUNT: 0.3,
@@ -116,8 +129,28 @@ export const OVERLAY = Object.freeze({
 export const FRAMING = Object.freeze({
   // The bounds' half-width must fit inside this fraction of the uncovered half-width (a small margin).
   FILL_FRACTION: 0.94,
-  // Vertical field of view never widens past this, however narrow the viewport.
-  MAX_FOV_DEG: 115,
+  // Vertical field of view never widens past this, however narrow the viewport. 130 deg vertical on a 390 x 844
+  // phone is about 90 deg across, which is what the pile's width needs there without visible fisheye.
+  MAX_FOV_DEG: 130,
+  // Pile fit (once the first tier is decoded): splat centres sampled, strided, at most this many...
+  SAMPLE_COUNT: 8000,
+  // ...skipping splats fainter than this (the floor skirt and stray haze are faded, not removed)...
+  SAMPLE_MIN_OPACITY: 0.3,
+  // ...and falling back to the bounds fit with fewer usable points than this.
+  SAMPLE_MIN_POINTS: 200,
+  // Each sampled splat counts this many of its largest scale around its centre, at most this far (haze stays small).
+  SAMPLE_RADIUS_SIGMAS: 2,
+  SAMPLE_MAX_RADIUS_M: 0.06,
+  // The pile's screen extent ignores this fraction of points at each edge (lone strays).
+  SAMPLE_PERCENTILE: 0.0015,
+  // Points nearer the camera than this along the view are left out of the extent.
+  SAMPLE_MIN_DEPTH_M: 0.05,
+  // The pile's extent fills this fraction of the frame in its tighter direction: room for the controls and for
+  // the box panels, which are meshes outside the splat sample.
+  PILE_FILL_FRACTION: 0.82,
+  // Centring slides the orbit target in the view plane: this many refinement passes, never further than this.
+  CENTRE_PASSES: 2,
+  MAX_TARGET_SHIFT_M: 0.4,
 });
 
 /** Panels: photo-textured box faces drawn with the splats (panel_layer.js). */
@@ -134,3 +167,24 @@ export const PANEL = Object.freeze({
 
 /** flyTo (author mode). */
 export const FLY = Object.freeze({ DURATION_MS: 380 });
+
+/** Ground: the textured floor around the pile, faded into the clear colour (ground_layer.js). */
+export const GROUND = Object.freeze({
+  // Drawn before everything else in three's opaque pass; it writes no depth, so splats and panels always draw over it.
+  RENDER_ORDER: -100,
+  // The plane reaches this far past the fade end, so its own edge is never on screen.
+  EDGE_MARGIN_M: 0.25,
+  // Baked footprint-distance field: texels per side, and the distance range one byte covers (metres).
+  FIELD_RESOLUTION: 256,
+  FIELD_MIN_M: -0.3,
+  FIELD_MARGIN_M: 0.1,
+  // A scene's footprint polygon may have at most this many points.
+  MAX_FOOTPRINT_POINTS: 64,
+  // Anti-tiling: a second sample of the same texture, rotated and scaled by these, mixed in with the variance kept.
+  SECOND_SAMPLE_ROTATION_RAD: 0.64,
+  SECOND_SAMPLE_SCALE: 1.37,
+  MAX_ANISOTROPY: 8,
+  // Floor seen along a view ray this shallow fades out: [gone below, fully shown above], as the sine of the ray's
+  // elevation (0.12 is about 7 degrees, 0.5 is 30). Keeps the far fade soft on screen at low, wide views.
+  GRAZING_FADE_SINE: [0.12, 0.5],
+});

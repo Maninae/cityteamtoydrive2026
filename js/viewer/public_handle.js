@@ -15,7 +15,7 @@ const plainHit = (hit) => (hit ? { point: hit.point.toArray(), distance: hit.dis
  *
  * `context` carries: camera, controls, renderer, scene, canvas, state, actions, overlays, splats, panels, photo,
  * onTap, isAuthor, limits, getAnchors, replaceAnchors, updateProjection, requestRender,
- * applyStartFraming, markTouched, debug, tierDebugInfo (the tier upgrade's probe and check results).
+ * applyStartFraming, markTouched, debug, tierDebugInfo (the tier upgrade's probe and check results), setPaused, setInteractive.
  */
 export function attachPublicMethods(handle, context) {
   const { camera, controls, canvas, state, actions, overlays, splats, photo, isAuthor, getAnchors, updateProjection, requestRender, markTouched } = context;
@@ -100,6 +100,15 @@ export function attachPublicMethods(handle, context) {
       };
     },
 
+    /** Stop drawing (true) while the page has the stage out of sight; false resumes. Added for the page. */
+    setPaused: (paused) => context.setPaused(paused),
+
+    /** false: the page's scrolling preview, where the canvas takes no input; true (the default): explore. Added for the page. */
+    setInteractive: (interactive) => context.setInteractive(interactive),
+
+    /** Preview camera move: amount in [-1, 1] turns the camera by amount x PREVIEW.TURN_DEG; false when ignored. Added for the page. */
+    setPreviewTurn: (amount) => actions.setPreviewTurn(amount),
+
     /** Author mode: draw a caller-owned three.js object in the scene. Returns { redraw, remove } or null. */
     addOverlay(object3d) {
       if (!isAuthor || !object3d?.isObject3D) return null;
@@ -140,7 +149,15 @@ export function attachPublicMethods(handle, context) {
       },
       isTierFading: () => splats.isFading(),
       panels: () => context.panels.debugState(),
+      ground: () => context.ground.debugState(),
       tierCheckRunning: () => state.tierCheckOwnsLoop,
+      paused: () => state.paused,
+      interactive: () => state.interactive,
+      isSwaying: () => actions.isSwaying(),
+      framingTargetShift: () => state.framingTargetShift.toArray(),
+      pileSampleSize: () => (state.pilePoints ? state.pilePoints.length / 4 : 0),
+      // The sampled pile (x,y,z,radius quadruples) the start framing was fitted to; the pick check reuses it.
+      pilePoints: () => state.pilePoints,
     };
   }
 }

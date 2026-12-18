@@ -54,8 +54,24 @@ export function createOrbitControls(camera, canvas, limits, { allowPan }) {
     controls.maxPolarAngle = degToRad(limits.polarDeg[1]);
     controls.minDistance = limits.distance[0];
     controls.maxDistance = limits.distance[1];
+    tolerateDistanceNoise(controls);
   }
   return controls;
+}
+
+/**
+ * A camera clamped to exactly a distance limit measures a hair past it on the next update (2.4000000000000004), and
+ * OrbitControls (r180, vendored) then re-clamps, reports a change, and the on-demand loop never stops. Distances within
+ * CAMERA.DISTANCE_LIMIT_SLACK of a limit are left as they are; anything further out is clamped as before.
+ */
+function tolerateDistanceNoise(controls) {
+  if (typeof controls._clampDistance !== "function") return;
+  const clampExactly = controls._clampDistance.bind(controls);
+  controls._clampDistance = (distance) => {
+    const slack = CAMERA.DISTANCE_LIMIT_SLACK;
+    const withinNoise = distance >= controls.minDistance * (1 - slack) && distance <= controls.maxDistance * (1 + slack);
+    return withinNoise ? distance : clampExactly(distance);
+  };
 }
 
 /** Orbit target for an azimuth, honouring scene.targetSlide ({ axis, perDegree }) when present. */
@@ -109,6 +125,7 @@ export function createIdleSway(limits, reducedMotion) {
   let lastInputAt = performance.now();
   let swayStartedAt = null;
   let swayCentreDeg = 0;
+  let idleMs = SWAY.IDLE_MS;
   const enabled = !reducedMotion && Boolean(limits);
 
   return {
@@ -116,12 +133,17 @@ export function createIdleSway(limits, reducedMotion) {
       lastInputAt = time;
       swayStartedAt = null;
     },
+    /** How long input must pause before swaying (shorter in the page's scrolling preview). A running sway restarts its ease-in from wherever the camera is. */
+    setIdleMs(ms) {
+      idleMs = ms;
+      swayStartedAt = null;
+    },
     isIdleDue(time) {
-      return enabled && time - lastInputAt >= SWAY.IDLE_MS;
+      return enabled && time - lastInputAt >= idleMs;
     },
     isSwaying: () => swayStartedAt !== null,
     msUntilDue(time) {
-      return enabled ? Math.max(0, SWAY.IDLE_MS - (time - lastInputAt)) : Infinity;
+      return enabled ? Math.max(0, idleMs - (time - lastInputAt)) : Infinity;
     },
     azimuthAt(time, currentAzimuthDeg) {
       if (!this.isIdleDue(time)) return null;

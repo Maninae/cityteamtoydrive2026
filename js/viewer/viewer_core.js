@@ -1,7 +1,7 @@
 // Viewer coordinator: owns all state (renderer, camera, controls, splat, overlays, photo view) and the
 // on-demand render loop; helpers in sibling modules are stateless or own one concern each.
 // Load order: scene.json -> anchors.json -> first tier bytes -> decode -> first frame -> resolve;
-// then the optional panels (panel_layer.js, not awaited) and, on a capable device, the tier upgrade and its check
+// then the optional panels and ground (panel_layer.js, ground_layer.js, not awaited) and, on a capable device, the tier upgrade and its check
 // (tier_upgrade.js). Context loss: context_loss.js.
 import * as THREE from "three";
 import { VIEWER_EVENT, FAIL_REASON, VIEWER_MODE } from "../contracts.js";
@@ -10,6 +10,7 @@ import { loadSceneDescription, loadAnchors, fetchSplatBytes, checkAnchorsFile } 
 import { createOrbitControls, orbitPosition, readOrbitState, applyLensShift, createIdleSway, slidTarget } from "./camera_rig.js";
 import { createSplatLayer } from "./splat_layer.js";
 import { createPanelLayer } from "./panel_layer.js";
+import { createGroundLayer } from "./ground_layer.js";
 import { createOverlays } from "./overlays.js";
 import { createPhotoView } from "./photo_view.js";
 import { attachGestures } from "./input_gestures.js";
@@ -18,8 +19,9 @@ import { createTierUpgrade } from "./tier_upgrade.js";
 import { attachContextLossHandling, createTierAnnouncer } from "./context_loss.js";
 import { createCameraActions } from "./camera_actions.js";
 import { createTapHandler } from "./tap_handler.js";
-import { startFramingForScene, uncoveredWidthFraction } from "./start_framing.js";
+import { startFramingForScene, uncoveredWidthFraction, samplePileCentres } from "./start_framing.js";
 import { attachPublicMethods } from "./public_handle.js";
+import { createPageControls, isViewerSeen } from "./page_controls.js";
 
 /** Start the viewer once support checks passed. Resolves with the handle (never rejects). */
 export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub, debug, makeInertHandle }) {
@@ -27,7 +29,8 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const abortController = new AbortController();
   const disposers = [];
-  const state = { destroyed: false, contextLost: false, tierName: null, insets: null, frameRequested: false, tierCheckOwnsLoop: false, rafId: 0, swayTimer: 0, framesDrawn: 0, baseFovDeg: 50, startUntouched: !isAuthor, selectedAnchorIndex: null };
+  const state = { destroyed: false, contextLost: false, tierName: null, insets: null, frameRequested: false, tierCheckOwnsLoop: false, tierUpgradeArmed: false, rafId: 0, swayTimer: 0, framesDrawn: 0, baseFovDeg: 50, startUntouched: !isAuthor, selectedAnchorIndex: null,
+    paused: false, interactive: true, pilePoints: null, framingTargetShift: new THREE.Vector3() };
   const previousTouchAction = canvas.style.touchAction;
   canvas.style.touchAction = "none";
 
@@ -42,7 +45,7 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
   };
 
   function requestRender() {
-    if (state.destroyed || state.contextLost || state.frameRequested || state.tierCheckOwnsLoop) return;
+    if (state.destroyed || state.contextLost || state.paused || state.frameRequested || state.tierCheckOwnsLoop) return;
     state.frameRequested = true;
     state.rafId = requestAnimationFrame(drawFrame);
   }
@@ -54,6 +57,12 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
     cancelAnimationFrame(state.rafId);
     state.frameRequested = false;
   }
+
+  // three rebuilds its background on a context restore with a black clear colour; put ours back (three's own restore
+  // listener was added first, in the renderer's constructor, so this one runs after it).
+  const reapplyClearColor = () => renderer.setClearColor(RENDER.CLEAR_COLOR, 1);
+  canvas.addEventListener("webglcontextrestored", reapplyClearColor);
+  disposers.push(() => canvas.removeEventListener("webglcontextrestored", reapplyClearColor));
 
   const handle = makeInertHandle(hub, destroy);
   const fail = (reason, detail, fatal) => hub.emit(VIEWER_EVENT.FAIL, { reason, detail, fatal });
@@ -73,6 +82,7 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
     }
     renderer.dispose();
     canvas.style.touchAction = previousTouchAction;
+    canvas.style.pointerEvents = "";
   }
 
   // 1. Scene description and anchors.
@@ -93,7 +103,8 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
 
   const cameraSpec = sceneDescription.camera;
   const limits = isAuthor ? null : { azimuthDeg: cameraSpec.azimuthDeg, polarDeg: cameraSpec.polarDeg, distance: cameraSpec.distance };
-  const baseTargetAt = (azimuthDeg) => slidTarget(sceneDescription.target, sceneDescription.targetSlide, azimuthDeg);
+  // The pile fit may slide the orbit target to the pile's visual centre; every base target carries that shift.
+  const baseTargetAt = (azimuthDeg) => slidTarget(sceneDescription.target, sceneDescription.targetSlide, azimuthDeg).add(state.framingTargetShift);
   camera.fov = cameraSpec.fovDeg;
   state.baseFovDeg = cameraSpec.fovDeg;
   const controls = createOrbitControls(camera, canvas, limits, { allowPan: isAuthor });
@@ -107,6 +118,9 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
   disposers.push(() => splats.dispose());
   const panels = createPanelLayer({ scene, renderer, requestRender });
   disposers.push(() => panels.dispose());
+  // Ground (optional floor around the pile, ground_layer.js): loaded after the first tier is drawn, never fails the viewer.
+  const ground = createGroundLayer({ scene, renderer, requestRender });
+  disposers.push(() => ground.dispose());
   const overlays = createOverlays(scene, requestRender);
   overlays.setAnchors(anchors);
   overlays.setVolumesVisible(isAuthor);
@@ -130,13 +144,18 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
   function applyStartFraming() {
     if (isAuthor) return;
     const { width, height } = canvasCssSize();
-    const framing = startFramingForScene(sceneDescription, width / height, uncoveredWidthFraction(state.insets, width));
-    const startTarget = framing.target;
+    const framing = startFramingForScene(sceneDescription, width / height, uncoveredWidthFraction(state.insets, width), state.pilePoints);
     state.baseFovDeg = framing.fovDeg;
     if (!photo.isActive()) camera.fov = framing.fovDeg;
-    if (state.startUntouched && !actions.isSwaying() && !photo.isActive()) {
+    if (state.startUntouched && !photo.isActive()) {
+      const unshifted = slidTarget(sceneDescription.target, sceneDescription.targetSlide, cameraSpec.start.azimuthDeg);
+      state.framingTargetShift.subVectors(framing.target, unshifted);
+      // The refit keeps the current azimuth: a preview turn or sway already applied stays applied (a resize while
+      // scrolling, or the stage growing on Explore), so only distance, target and fov change.
+      const azimuthDeg = readOrbitState(camera, controls.target).azimuthDeg;
+      const startTarget = baseTargetAt(azimuthDeg);
       controls.target.copy(startTarget);
-      camera.position.copy(orbitPosition(startTarget, { ...cameraSpec.start, distance: framing.distance }));
+      camera.position.copy(orbitPosition(startTarget, { ...cameraSpec.start, azimuthDeg, distance: framing.distance }));
       camera.lookAt(startTarget);
       controls.update();
     }
@@ -173,6 +192,8 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
     let animating = actions.step(time);
     animating = overlays.step(time) || animating;
     animating = splats.step(time) || animating;
+    // The still's masked (black) surroundings must not sit over the floor: the floor fades out as the photo fades in.
+    ground.setPresence(1 - photo.coverage());
     updateProjection();
     renderer.render(scene, camera);
     state.framesDrawn += 1;
@@ -182,6 +203,7 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
 
   function scheduleSwayCheck() {
     clearTimeout(state.swayTimer);
+    if (state.paused) return;
     const wait = actions.msUntilSway(performance.now());
     if (Number.isFinite(wait)) state.swayTimer = setTimeout(requestRender, wait + 16);
   }
@@ -191,6 +213,7 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
     renderer.setSize(width, height, false);
     applyStartFraming();
     requestRender();
+    if (state.tierUpgradeArmed) tierUpgrade.startWhenSeen();
   }
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
@@ -230,13 +253,18 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
   const tierAnnouncer = createTierAnnouncer({ gl, state, hub });
   const tierUpgrade = createTierUpgrade({
     gl, tiers, splats, state, announceTier: tierAnnouncer.announce, viewerSignal: abortController.signal, debugInfo: tierDebugInfo,
-    loadTierBytes, fileNameOf, renderProbeFrame, drawFrame, setCheckOwnsLoop,
+    loadTierBytes, fileNameOf, renderProbeFrame, drawFrame, setCheckOwnsLoop, isSeen: () => isViewerSeen(canvas, state),
   });
   disposers.push(attachContextLossHandling({ canvas, gl, state, splats, hub, tierUpgrade, tierAnnouncer, requestRender }));
   try {
     const bytes = await loadTierBytes(tiers[0]);
     if (state.destroyed) return handle;
     await splats.showFirst(bytes, fileNameOf(tiers[0]));
+    // Fit the start view to the pile itself before its first frame (start_framing.js, "Fitting the pile itself").
+    if (!isAuthor) {
+      state.pilePoints = samplePileCentres(scene.children.find((child) => child.userData?.tierFileName));
+      applyStartFraming();
+    }
   } catch (tierError) {
     if (!state.destroyed) {
       fail(tierError.reason || FAIL_REASON.LOAD_ERROR, tierError.detail || String(tierError), true);
@@ -251,13 +279,19 @@ export async function startViewer({ canvas, gl, sceneUrl, anchorsUrl, mode, hub,
   }));
   // On a lost context that frame drew nothing: the announcer holds `tier` until the restore has rebuilt it.
   tierAnnouncer.announce(tiers[0].name);
-  // Panels are an enhancement: loaded only now, so they never delay the first frame; load() never throws.
+  // Panels and ground are enhancements: loaded only now, so they never compete with the first tier; load() never throws.
   panels.load(sceneDescription, sceneUrl);
+  ground.load(sceneDescription, sceneUrl);
+
+  const { setPaused, setInteractive } = createPageControls({ canvas, controls, state, actions, tierUpgrade, requestRender });
 
   attachPublicMethods(handle, {
-    camera, controls, renderer, scene, canvas, state, actions, overlays, splats, panels, photo, onTap, isAuthor, limits,
+    camera, controls, renderer, scene, canvas, state, actions, overlays, splats, panels, ground, photo, onTap, isAuthor, limits,
     getAnchors: () => anchors, replaceAnchors, updateProjection, requestRender, applyStartFraming, markTouched, debug, tierDebugInfo,
+    setPaused, setInteractive,
   });
-  tierUpgrade.run();
+  // The first try waits a task, so a caller that pauses as soon as createViewer resolves (the page) is in time.
+  state.tierUpgradeArmed = true;
+  setTimeout(tierUpgrade.startWhenSeen, 0);
   return handle;
 }

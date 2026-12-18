@@ -84,6 +84,8 @@ export function createPhotoView({ camera, scene, getCanvasCssSize, requestRender
 
   return {
     isActive: () => phase !== "off",
+    /** Opacity of the photo plane now (0 when off): how much of the view the still covers. */
+    coverage: () => (active ? active.material.opacity : 0),
     activeId: () => (phase === "on" || phase === "entering" ? active.photoView.id : null),
     phase: () => phase,
     applyProjection,

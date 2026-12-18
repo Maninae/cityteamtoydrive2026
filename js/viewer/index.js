@@ -41,6 +41,9 @@ function makeInertHandle(hub, destroyHook = () => {}) {
     raycast: () => null,
     getCameraPose: () => null,
     addOverlay: () => null,
+    setPaused() {},
+    setInteractive() {},
+    setPreviewTurn: () => false,
   };
 }
 

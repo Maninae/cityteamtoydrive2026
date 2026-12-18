@@ -1,9 +1,11 @@
 // Camera behaviour behind the public methods: focusToy / clearFocus glides, orbitBy steps, idle sway,
 // sliding target, and entering / leaving the photo view. Owned state: the current glide and the
 // focused anchor. The coordinator calls step(time) once per frame. Author mode adds flyTo.
+// The page's scrolling preview adds setPreviewTurn: an azimuth offset that follows scroll, applied as relative
+// steps so it composes with sway and with wherever an earlier explore left the camera.
 import * as THREE from "three";
 import { VIEWER_EVENT } from "../contracts.js";
-import { CAMERA, PHOTO, FLY } from "./constants.js";
+import { CAMERA, PHOTO, FLY, PREVIEW } from "./constants.js";
 import { readOrbitState, orbitPosition, clampOrbitState, createGlide } from "./camera_rig.js";
 
 // Author mode has no limits; keep polar off the poles so lookAt stays well defined.
@@ -16,6 +18,7 @@ export function createCameraActions({ camera, controls, limits, cameraSpec, phot
   let glide = null;
   let focusedAnchor = null;
   let afterPhotoExit = null;
+  let previewTurnDeg = 0;
   const glideMs = reducedMotion ? 0 : CAMERA.GLIDE_MS;
 
   const clampState = (orbitState) => {
@@ -155,6 +158,27 @@ export function createCameraActions({ camera, controls, limits, cameraSpec, phot
     return true;
   }
 
+  /**
+   * Preview turn: `amount` in [-1, 1] maps to an azimuth offset of amount x PREVIEW.TURN_DEG from where the camera
+   * rests; each call turns by the change since the last. Ignored (returns false) in author mode and under reduced
+   * motion; while a glide, the photo view or a focused toy holds the camera, the offset is noted but not applied.
+   */
+  function setPreviewTurn(amount) {
+    if (isAuthor || reducedMotion || !limits || !Number.isFinite(amount)) return false;
+    const goalDeg = THREE.MathUtils.clamp(amount, -1, 1) * PREVIEW.TURN_DEG;
+    const deltaDeg = goalDeg - previewTurnDeg;
+    previewTurnDeg = goalDeg;
+    if (!deltaDeg || glide || focusedAnchor || photo.isActive()) return true;
+    sway.noteInput();
+    const current = readOrbitState(camera, controls.target);
+    const goal = clampState({ ...current, azimuthDeg: current.azimuthDeg + deltaDeg });
+    controls.target.copy(baseTargetAt(goal.azimuthDeg));
+    camera.position.copy(orbitPosition(controls.target, goal));
+    syncControls();
+    requestRender();
+    return true;
+  }
+
   /** Drop the focused anchor without moving the camera (its anchor set was replaced). */
   function forgetFocus() {
     focusedAnchor = null;
@@ -200,6 +224,8 @@ export function createCameraActions({ camera, controls, limits, cameraSpec, phot
     },
     flyTo,
     forgetFocus,
+    setPreviewTurn,
+    setSwayIdleMs: (ms) => sway.setIdleMs(ms),
     isSwaying: () => sway.isSwaying(),
     noteInput: () => sway.noteInput(),
     msUntilSway: (time) => (focusedAnchor || photo.isActive() || glide ? Infinity : sway.msUntilDue(time)),

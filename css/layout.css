@@ -47,7 +47,7 @@ body { padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
   scroll-margin-top: 0;
 }
 html.js .view:not(.is-current) { display: none; }
-html.js:not([data-view="home"]) .closing { display: none; }
+html.js:not([data-view="home"]):not([data-view="pile"]) .closing { display: none; }
 /* The generated bars are the no-JavaScript numbers; with JavaScript the tables replace them. */
 html.js .numbers { display: none; }
 /* Without JavaScript the age bars sit in the By kind view (one generated section holds both lists). */
@@ -72,38 +72,54 @@ html:not(.js) #ages { display: none; }
   text-wrap: pretty;
 }
 
-/* ---------- 3D view ----------
-   Phones: the view is exactly the screen between the top and the tab bar; a heading and one line of help,
-   then the stage takes all the height that is left. No aspect-ratio or max-height on the stage: together
-   they cap its width too (a max-height transfers through the ratio), which shrank it to a square sideways. */
-.view--pile { position: relative; padding: 0; }
-html.js #pile.is-current {
+/* ---------- The pile at the foot of Home (js/page/pile-modes.js) ----------
+   A band where the white ground darkens into the stage's navy-black, eased so no edge shows, with the heading
+   surfacing in light ink where it is already dark; then the stage slot: the screen between the top and the tab
+   bar on phones (any orientation), the window height on wide screens. The stage fills its slot; in explore it is
+   fixed to the same space (stage.css), so the slot holds its place and nothing reflows. No aspect-ratio or
+   max-height on the stage: together they cap its width too, which once shrank it to a square sideways. */
+.view--pile { padding: 0; }
+html.js #pile.is-current { display: block; }
+.pile-head {
   display: flex;
   flex-direction: column;
-  height: calc(100svh - var(--tabbar-height) - env(safe-area-inset-bottom));
+  justify-content: flex-end;
+  min-height: 78svh;
+  padding: var(--s9) calc(env(safe-area-inset-right) + var(--s5)) var(--s8) calc(env(safe-area-inset-left) + var(--s5));
+  color: var(--stage-ink);
+  background: linear-gradient(to bottom,
+    var(--bg) 0%,
+    color-mix(in oklab, var(--stage-bg) 3%, var(--bg)) 14%,
+    color-mix(in oklab, var(--stage-bg) 12%, var(--bg)) 28%,
+    color-mix(in oklab, var(--stage-bg) 30%, var(--bg)) 42%,
+    color-mix(in oklab, var(--stage-bg) 56%, var(--bg)) 56%,
+    color-mix(in oklab, var(--stage-bg) 80%, var(--bg)) 70%,
+    color-mix(in oklab, var(--stage-bg) 94%, var(--bg)) 84%,
+    var(--stage-bg) 100%);
 }
-.pile-head { flex: none; padding: calc(env(safe-area-inset-top) + var(--s6)) calc(env(safe-area-inset-right) + var(--s5)) var(--s4) calc(env(safe-area-inset-left) + var(--s5)); }
-.pile-head .view-title { font-size: var(--t-xl); }
-.pile-head .view-lede { margin-top: var(--s2); font-size: var(--t-sm); }
-.view--pile .stage { flex: 1 1 auto; min-height: 0; height: auto; margin: 0; border-radius: 0; }
+.pile-head .view-lede { color: var(--stage-ink-soft); }
+.stage-slot {
+  position: relative;
+  height: calc(100svh - var(--tabbar-height) - env(safe-area-inset-bottom));
+  background: var(--stage-bg);
+}
+/* Explore: the stage is fixed over the screen, so the page under it must not scroll. */
+html.pile-exploring { overflow: hidden; }
 
-/* ---------- Short and wide (a phone held sideways): the stage is the view ----------
-   A slimmer tab bar (still 44 px targets) and the heading as one small line over the top of the stage. */
+/* Phones (a tab bar, either orientation): the tab bar dims with the page once the dark ground reaches it. */
+@media (max-width: 899px), (max-height: 500px) {
+  .site-nav { transition: background-color var(--dur-sheet) var(--ease), border-color var(--dur-sheet) var(--ease); }
+  .site-nav a { transition: color var(--dur-sheet) var(--ease); }
+  html[data-ground="dark"] .site-nav { background: var(--stage-bg); border-top-color: var(--stage-bg); }
+  html[data-ground="dark"] .site-nav a { color: var(--stage-ink-soft); }
+  html[data-ground="dark"] .site-nav a[aria-current="page"] { color: var(--stage-ink); }
+}
+
+/* ---------- Short and wide (a phone held sideways): a slimmer tab bar (still 44 px targets) ---------- */
 @media (max-height: 500px) and (orientation: landscape) {
   :root { --tabbar-height: 44px; }
   .view:not(.view--pile) { padding-top: calc(env(safe-area-inset-top) + var(--s5)); padding-bottom: var(--s5); }
-  .pile-head {
-    position: absolute;
-    z-index: 2;
-    top: 0;
-    left: 0;
-    right: 0;
-    padding: var(--s2) calc(env(safe-area-inset-right) + var(--s4)) var(--s6) calc(env(safe-area-inset-left) + var(--s4));
-    background: linear-gradient(var(--stage-bg), color-mix(in srgb, var(--stage-bg) 0%, transparent));
-    pointer-events: none;
-  }
-  .pile-head .view-title { color: var(--stage-ink); font-size: var(--t-md); }
-  .pile-head .view-lede { display: none; }
+  .pile-head { min-height: 86svh; padding-top: var(--s7); padding-bottom: var(--s6); }
 }
 
 /* ---------- Wide and tall enough: fixed sidebar (a short wide phone keeps the tab bar) ---------- */
@@ -139,10 +155,8 @@ html.js #pile.is-current {
   .site-nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--nav-mark); border-radius: 0 8px 8px 0; }
   .view { max-width: 76rem; padding: var(--s9) var(--s9) var(--s8); }
   .view--pile { max-width: none; padding: 0; }
-  /* Wide screens: the stage fills the window; the heading stays for screen readers and focus. */
-  .pile-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; }
-  html.js #pile.is-current { display: block; height: auto; }
-  .view--pile .stage { height: 100vh; height: 100svh; }
+  .pile-head { min-height: 72svh; padding: var(--s9) var(--s9) var(--s8); }
+  .stage-slot { height: 100vh; height: 100svh; }
 }
 @media (min-width: 900px) and (min-height: 501px) and (hover: hover) {
   .site-nav a:hover { color: var(--ink); background: var(--surface); }

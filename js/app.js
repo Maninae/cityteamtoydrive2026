@@ -1,6 +1,6 @@
 // Page entry. Turns the static page (every view stacked, complete without JavaScript) into separate
-// views behind a sidebar (a tab bar on phones): Home with the count-up headline and three facts, By kind
-// and By age tables, Every toy as a floating cloud or a grid, and the 3D view when a scene exists.
+// views behind a sidebar (a tab bar on phones): Home with the count-up headline and three facts, flowing into
+// the 3D pile when a scene exists, By kind and By age tables, and Every toy as a floating cloud or a grid.
 // - Routing starts first, so navigation works even if data/toys.json cannot be read.
 // - All numbers come from data/toys.json at runtime; the headline figure is the build's own label.
 import { DOM, TOYS_URL } from "./contracts.js";
@@ -9,6 +9,7 @@ import { createCard } from "./page/card.js";
 import { setUpEveryToy } from "./page/every-toy.js";
 import { enhanceGallery } from "./page/gallery.js";
 import { renderHomeFacts } from "./page/home.js";
+import { setUpPileModes } from "./page/pile-modes.js";
 import { createRouter, VIEW } from "./page/router.js";
 import { headlineFigure, isApproximate } from "./page/toy-facts.js";
 import { setUpViewerSection } from "./page/viewer-section.js";
@@ -38,6 +39,23 @@ function showHeadline(figure, approximate) {
   requestAnimationFrame(tick);
 }
 
+/**
+ * Focus the router places on the 3D canvas draws no ring (like the view headings, layout.css); the ring
+ * comes back as soon as the visitor uses the keyboard on it or focus moves away.
+ */
+function markRouterFocus(canvas) {
+  if (!canvas) return null;
+  canvas.dataset.routerFocus = "";
+  const clear = () => {
+    delete canvas.dataset.routerFocus;
+    canvas.removeEventListener("keydown", clear);
+    canvas.removeEventListener("blur", clear);
+  };
+  canvas.addEventListener("keydown", clear);
+  canvas.addEventListener("blur", clear);
+  return canvas;
+}
+
 async function main() {
   // Views register here once they exist; the router calls them on every visit.
   const handlers = {};
@@ -47,6 +65,8 @@ async function main() {
     navElement: document.querySelector(".site-nav"),
     baseTitle: document.title,
     isAvailable: (view) => view !== VIEW.PILE || !byId("pile").hidden,
+    // #pile explores on a fixed stage over an inert Home: focus its canvas, not the heading behind it.
+    focusTargetFor: (view) => (view === VIEW.PILE ? markRouterFocus(byId("scene")) : null),
     onEnter: (route) => {
       for (const [view, handler] of Object.entries(handlers)) if (view !== route.view) handler.leave?.();
       handlers[route.view]?.enter?.(route);
@@ -101,7 +121,10 @@ async function main() {
 
   viewerSection = await setUpViewerSection({ openToyById });
   if (viewerSection.available) {
-    handlers[VIEW.PILE] = { enter: () => viewerSection.activate() };
+    // The pile sits at the foot of Home; #pile is the same place in explore mode (pile-modes.js).
+    const pile = setUpPileModes({ viewerSection, router, reducedMotion: reducedMotionQuery.matches });
+    handlers[VIEW.HOME] = { enter: () => pile.showPreview() };
+    handlers[VIEW.PILE] = { enter: () => pile.enterFromRoute(), leave: () => pile.leave() };
     router.refresh();
   }
 }

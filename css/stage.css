@@ -1,14 +1,22 @@
-/* The reserved 3D section (#stage): hidden unless a scene exists (js/page/viewer-section.js). Poster
-   under the viewer's canvas, a thin loading line, a centred action and a bottom dock for notes. */
+/* The 3D stage (#stage): hidden unless a scene exists (js/page/viewer-section.js). It fills its slot at the
+   foot of Home (layout.css). Two modes (js/page/pile-modes.js, data-mode):
+   - preview: part of the scrolling page; the canvas takes no input, so touch and wheel scroll straight through;
+     one "Explore" button;
+   - explore: fixed over the screen between the top and the tab bar (beside the sidebar on wide screens), the
+     canvas takes drag, pinch, wheel and taps; "Done" at the top right.
+   Poster under the canvas until the first tier is drawn, then the canvas fades in over it; a thin loading line,
+   a centred action (reload, load on data saver) and a bottom dock for notes. */
 .stage {
-  position: relative;
-  height: 82vh;
-  height: 82svh;
-  margin: var(--s8) calc(env(safe-area-inset-right) + var(--s4)) 0 calc(env(safe-area-inset-left) + var(--s4));
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  border-radius: var(--radius-card);
   background: var(--stage-bg);
   color: var(--stage-ink);
+}
+.stage[data-mode="explore"] {
+  position: fixed;
+  z-index: 15;
+  inset: 0 0 calc(var(--tabbar-height) + env(safe-area-inset-bottom)) 0;
 }
 .stage-poster,
 .stage-canvas {
@@ -20,12 +28,18 @@
 .stage-poster { object-fit: cover; }
 .stage-canvas {
   display: block;
-  touch-action: none;   /* a finger on the scene orbits; the page scrolls everywhere else */
+  opacity: 0;
+  transition: opacity 600ms var(--ease);
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+.stage[data-view="3d"] .stage-canvas { opacity: 1; }
+/* Preview: the canvas is not a hit target at all, so its own touch-action never applies and the page scrolls. */
+.stage:not([data-mode="explore"]) .stage-canvas { pointer-events: none; }
+.stage[data-mode="explore"] .stage-canvas { touch-action: none; }   /* a finger on the scene orbits */
 .stage-canvas:focus-visible { outline-offset: -4px; }
+.stage-canvas[data-router-focus]:focus { outline-color: transparent; }  /* placed by the router (app.js), not by the visitor */
 .stage[data-view="poster"] .stage-canvas { visibility: hidden; }
 
 /* Thin progress line under the status bar. */
@@ -54,6 +68,32 @@
   to { transform: translateX(340%); }
 }
 
+/* Explore (preview only, bottom centre) and Done (explore only, top right). Light on the dark stage: the one control. */
+.stage-explore {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: var(--s7);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 var(--s6) 0 var(--s5);
+  border-color: transparent;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+}
+.stage-done {
+  position: absolute;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top) + var(--s4));
+  right: calc(env(safe-area-inset-right) + var(--s4));
+}
+.stage[data-mode="explore"] .stage-explore,
+.stage[data-view="poster"] .stage-explore,
+.stage:not([data-mode="explore"]) .stage-done { display: none; }
+
 /* Centre actions (reload, load on data saver) and the bottom dock (notes, Back to 3D). */
 .stage-actions {
   position: absolute;
@@ -73,6 +113,8 @@
   pointer-events: none;
 }
 .stage-dock > * { pointer-events: auto; }
+/* In the preview the dock sits above the Explore button. */
+.stage:not([data-mode="explore"]) .stage-dock { bottom: calc(var(--s7) + var(--touch) + var(--s3)); }
 
 .stage-note {
   max-width: 36ch;
@@ -103,6 +145,9 @@
   color: var(--on-accent);
 }
 
-@media (min-width: 900px) {
-  .stage { margin-inline: var(--s8); height: 86vh; }
+@media (min-width: 900px) and (min-height: 501px) {
+  .stage[data-mode="explore"] { left: var(--nav-width); bottom: 0; }
+}
+@media (hover: hover) {
+  .stage-explore:hover { background: var(--surface); }
 }

@@ -1,9 +1,11 @@
-// The tier upgrade, start to verdict (docs/SPEC.md 8.3), run once per viewer:
+// The tier upgrade, start to verdict (docs/SPEC.md 8.3), run once per viewer and only once it is seen (unpaused,
+// canvas with a real size; startWhenSeen() is retried by the coordinator on unpause and resize):
 // 1. Gate: device rules (tiers.js), then the first tier's frame cost under TIERS.UPGRADE_MAX_FRAME_MS
 //    (frame_cost_probe.js). Only then is the second tier downloaded.
 // 2. Cross-fade to the second tier and announce it; the first tier's mesh is kept off-scene.
 // 3. Verify by presented-frame gaps (tier_check.js); while it runs the check owns the render loop
-//    (`setCheckOwnsLoop(true)`: requestRender is a no-op and any queued on-demand frame is cancelled).
+//    (`setCheckOwnsLoop(true)`: requestRender is a no-op and any queued on-demand frame is cancelled). While the
+//    viewer is paused the check draws nothing and restarts its measurement window, as for a hidden tab.
 // 4. Slow (median gap or repeated stalls): cross-fade back to the first tier (no re-download), free the second,
 //    announce the first tier again. Kept or failed: free the first tier's mesh and stay. A download or decode that
 //    fails (not aborted) re-announces the current tier, so the page clears its progress bar.
@@ -34,7 +36,7 @@ function describeCheck(tierName, check) {
 }
 
 /**
- * Create the upgrade for one viewer. Nothing runs until run().
+ * Create the upgrade for one viewer. Nothing runs until startWhenSeen() finds isSeen() true.
  *
  * Args (one object):
  *   gl, tiers, splats, state: the coordinator's context, tier list, splat layer and state.
@@ -45,15 +47,18 @@ function describeCheck(tierName, check) {
  *   renderProbeFrame(): one render of the current scene for the probe.
  *   drawFrame(time): the coordinator's full frame (animations stepped, then rendered).
  *   setCheckOwnsLoop(owned): hand the render loop to the check (true) or back to on-demand rendering (false).
+ *   isSeen(): true while the viewer is unpaused and its canvas has a real size.
  * Returns:
- *   { run, noteContextLost }; run() resolves when the tier is settled and never rejects.
+ *   { startWhenSeen, noteContextLost }; startWhenSeen() starts the upgrade once (when seen); its promise resolves when
+ *   the tier is settled and never rejects.
  */
-export function createTierUpgrade({ gl, tiers, splats, state, announceTier, viewerSignal, debugInfo, loadTierBytes, fileNameOf, renderProbeFrame, drawFrame, setCheckOwnsLoop }) {
+export function createTierUpgrade({ gl, tiers, splats, state, announceTier, viewerSignal, debugInfo, loadTierBytes, fileNameOf, renderProbeFrame, drawFrame, setCheckOwnsLoop, isSeen }) {
   const upgradeAbort = new AbortController();
   viewerSignal.addEventListener("abort", () => upgradeAbort.abort(), { once: true });
   const isCancelled = () => upgradeAbort.signal.aborted;
   const isCancelledOrLost = () => isCancelled() || gl.isContextLost();
   let phase = PHASE.WAITING;
+  let started = false;
 
   /** The second tier lost its context while being verified: back to the first tier now, before any restore. */
   function countLossAgainstSecondTier() {
@@ -85,7 +90,7 @@ export function createTierUpgrade({ gl, tiers, splats, state, announceTier, view
     announceTier(tiers[1].name);
     let check;
     try {
-      check = await checkUpgradedTier({ renderFrame: drawFrame, isSettling: () => splats.isFading(), gl, signal: upgradeAbort.signal });
+      check = await checkUpgradedTier({ renderFrame: drawFrame, isSettling: () => splats.isFading(), isPaused: () => state.paused, gl, signal: upgradeAbort.signal });
     } finally {
       setCheckOwnsLoop(false);
     }
@@ -106,17 +111,23 @@ export function createTierUpgrade({ gl, tiers, splats, state, announceTier, view
     }
   }
 
+  async function runOnce() {
+    try {
+      await runSteps();
+    } catch (error) {
+      console.warn("viewer: tier upgrade stopped", error);
+    } finally {
+      phase = PHASE.SETTLED;
+      if (state.tierCheckOwnsLoop) setCheckOwnsLoop(false);
+    }
+  }
+
   return {
-    /** Run the upgrade once. Never throws. */
-    async run() {
-      try {
-        await runSteps();
-      } catch (error) {
-        console.warn("viewer: tier upgrade stopped", error);
-      } finally {
-        phase = PHASE.SETTLED;
-        if (state.tierCheckOwnsLoop) setCheckOwnsLoop(false);
-      }
+    /** Start the upgrade if it has not started, is not cancelled, and the viewer is seen; returns its promise, else null. */
+    startWhenSeen() {
+      if (started || isCancelled() || !isSeen()) return null;
+      started = true;
+      return runOnce();
     },
     /** Called first thing by the webglcontextlost handler. */
     noteContextLost() {

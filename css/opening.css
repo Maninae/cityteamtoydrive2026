@@ -96,6 +96,11 @@
 .closing-line { margin-top: var(--s5); font-size: var(--t-md); line-height: 1.4; }
 .closing-method { margin-top: var(--s2); color: var(--ink-soft); font-size: var(--t-sm); }
 
+/* With the pile at the foot of Home the page ends on the stage's dark ground: the closing stays on it. */
+html.has-pile .closing { border-top: 0; background: var(--stage-bg); color: var(--stage-ink); }
+html.has-pile .closing-method { color: var(--stage-ink-soft); }
+html.has-pile .closing-mark { color: var(--nav-mark); }
+
 @media (min-width: 900px) {
   .view--home {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
@@ -108,4 +113,5 @@
   .hero { position: sticky; top: var(--s9); }
   .hero img { max-height: calc(100vh - 2 * var(--s9)); width: auto; margin-left: auto; }
   .closing { max-width: 76rem; }
+  html.has-pile .closing { max-width: none; }
 }

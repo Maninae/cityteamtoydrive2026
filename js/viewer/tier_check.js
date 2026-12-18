@@ -3,8 +3,8 @@
 // sees, which the GPU timer is not: on an M4 Max the laptop tier read 20.4 ms by timer while frames were still
 // presented every 11.8 ms.
 // - Frames during the cross-fade are rendered but not counted; the first VERIFY_WARMUP_GAPS gaps are dropped.
-// - Hidden time never counts: a visibilitychange restarts the window, and frames that fire while hidden are
-//   skipped. A visible gap over VERIFY_STALL_GAP_MS is a stall, left out; VERIFY_MAX_STALLS of them step down.
+// - Hidden time never counts: a visibilitychange restarts the window, and frames that fire while hidden (or while
+//   the caller's isPaused() is true: the page has the stage out of sight) are skipped and restart it too. A visible gap over VERIFY_STALL_GAP_MS is a stall, left out; VERIFY_MAX_STALLS of them step down.
 // - Cancellation latches. An abort of `signal` ends the check at once, even while hidden (no frame fires then), and
 //   removes its frame callback and listener; isCancelled() and gl.isContextLost() are polled each frame (frames
 //   drawn into a lost context cost nothing and would read as fast).
@@ -20,6 +20,7 @@ export const TIER_CHECK_VERDICT = Object.freeze({ KEEP: "keep", STEP_DOWN: "step
  * Args (one object):
  *   renderFrame(time): draws one full frame (animations stepped); called once per counted or settling frame.
  *   isSettling(): true while the cross-fade still runs.
+ *   isPaused(): true while the viewer is paused; handled like a hidden page (optional).
  *   isCancelled(): true once the check should stop (optional when `signal` is given).
  *   gl: the context drawn into; a lost context cancels (optional).
  *   signal: an AbortSignal whose abort cancels at once (optional).
@@ -31,7 +32,7 @@ export const TIER_CHECK_VERDICT = Object.freeze({ KEEP: "keep", STEP_DOWN: "step
  *   medianGapMs is null when nothing was measured.
  */
 export function checkUpgradedTier({
-  renderFrame, isSettling = () => false, isCancelled = () => false, gl = null, signal = null,
+  renderFrame, isSettling = () => false, isPaused = () => false, isCancelled = () => false, gl = null, signal = null,
   requestFrame = null, cancelFrame = null, visibility = document,
 }) {
   const scheduler = requestFrame
@@ -91,7 +92,7 @@ export function checkUpgradedTier({
       if (finished) return;
       try {
         if (isCancelledNow()) return finish(TIER_CHECK_VERDICT.CANCELLED);
-        if (visibility.hidden) {
+        if (visibility.hidden || isPaused()) {
           restartWindow();
           return scheduleFrame();
         }
