@@ -4,6 +4,13 @@
    .cloud-drift wanders on a slow alternating animation, and the world is panned by script. */
 
 .gallery-head { padding-bottom: var(--s5); }
+/* Short and wide: heading and controls share one row, no lede, so the cloud keeps most of the height. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #every-toy[data-mode] .gallery-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding-bottom: var(--s2); }
+  #every-toy[data-mode] .view-title { font-size: var(--t-lg); }
+  #every-toy[data-mode] .view-lede { display: none; }
+  #every-toy .toy-controls { flex: 1 1 26rem; margin-top: 0; }
+}
 /* Phones: in cloud mode the heading and controls give the cloud most of the screen. */
 @media (max-width: 899px) {
   #every-toy[data-mode="cloud"] .view-title { font-size: var(--t-xl); }
@@ -108,7 +115,7 @@ html.js #every-toy[data-mode="cloud"].is-current {
 }
 .cloud .toy-tile { border-radius: var(--radius-image); box-shadow: var(--tile-lift); }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 501px) {
   html.js #every-toy[data-mode="cloud"].is-current { height: 100vh; height: 100svh; }
   .cloud { margin-inline: calc(-1 * var(--s9)); }
   .cloud::before, .cloud::after { height: var(--s9); }
